@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Setlist MD</title>
+<meta name="claude:search" content="Setlist untuk music director: banyak setlist, tiap lagu punya nada, catatan MD dan chord dalam satu layar HP, dibagi 40% catatan dan 60% chord. Pengguna menambah dan mengurutkan lagu, menempel teks chord, transpose, auto-scroll, serta export dan import setlist untuk dibagikan ke pemain. Tampilan gelap untuk panggung, mirip app chord seperti OnSong atau Songbook.">
+<meta name="theme-color" content="#111214">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#111214;--pan:#1c1d21;--line:#2e3036;--ink:#f2f1ee;--dim:#9a9ca3;--acc:#ff5a4e;--chd:#ffd166}
+:root[data-theme=light]{color-scheme:light;--bg:#fafaf8;--pan:#ffffff;--line:#e2e2de;--ink:#141414;--dim:#666;--acc:#d7362b;--chd:#b5541a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+button{background:var(--pan);border:1px solid var(--line);border-radius:9px;min-height:40px;min-width:40px;padding:0 10px;cursor:pointer}
+button:disabled{opacity:.35}
+button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.on,button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button.del{color:var(--acc)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{display:flex;flex-direction:column;height:100dvh;max-width:900px;margin:0 auto;position:relative}
+#top{height:40%;flex:none;display:flex;flex-direction:column;background:var(--pan);border-bottom:2px solid var(--acc)}
+#app.nonotes #top{height:auto}
+#app.nonotes #notes{display:none}
+#ttl{display:flex;align-items:center;gap:6px;padding:6px 8px;flex:none}
+#pick{flex:1;display:flex;align-items:center;gap:8px;text-align:left;background:none;border:0;padding:0 4px;font-weight:800;font-size:18px;line-height:1.15;overflow:hidden}
+#pick span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pick small{display:block;font-size:11px;font-weight:600;color:var(--dim)}
+.key{background:var(--acc);color:#fff;font-weight:800;border-radius:7px;padding:2px 9px;font-size:16px;flex:none}
+#notes{flex:1;overflow:hidden;padding:2px 12px 8px;position:relative}
+#notes ul{margin:0;padding:0;list-style:none}
+#notes li{padding:.22em 0;font-weight:600;line-height:1.28}
+#notes li+li{border-top:1px dashed var(--line)}
+.pn{color:var(--chd)}
+.prog{display:flex;flex-wrap:wrap;gap:.25em;margin-top:.2em}
+.bar{border:1px solid var(--line);border-radius:5px;padding:.05em .45em;font-family:"JetBrains Mono",monospace;font-size:.82em;line-height:1.25;background:var(--bg)}
+.bar i{display:block;font-style:normal;color:var(--dim);font-size:.78em}
+.bar b{color:var(--chd)}
+.empty{color:var(--dim);font-weight:400}
+#nE{position:absolute;right:8px;bottom:6px;min-height:32px;font-size:12px;opacity:.75}
+</style>
+<div id="app">
+<section id="top">
+<div id="ttl">
+<button id="prev" aria-label="Lagu sebelumnya">‹</button>
+<button id="pick" aria-label="Menu dan daftar lagu"><span><small id="lname"></small><span id="name"></span></span><span class="key" id="key"></span></button>
+<button id="next" aria-label="Lagu berikutnya">›</button>
+</div>
+<div id="notes" aria-label="Catatan MD"></div>
+</section>
+
+<style>
+#bot{flex:1 1 0;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+#bar{display:flex;flex-wrap:wrap;gap:3px;padding:5px 4px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);flex:none}
+#bar>*{flex:none}
+#bar button{min-width:34px;padding:0 6px}
+#bar a{display:inline-flex;align-items:center;min-height:40px;padding:0 7px;border-radius:9px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:13px}
+.grp{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:9px}
+.grp button{border:0;background:none}
+.grp span{font-size:12px;color:var(--dim);min-width:2.2em;text-align:center}
+#bNotes{font-size:13px}
+#sheet{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:10px 12px 50%;--fs:17px}
+#chord{font-family:"JetBrains Mono",monospace;font-size:var(--fs);line-height:1.45;white-space:pre;margin:0;overflow:hidden}
+#chord .c{color:var(--chd);font-weight:700}
+#paste{display:none;flex-direction:column;gap:8px}
+#paste.show{display:flex}
+#paste p{margin:0;color:var(--dim);font-size:14px}
+#pIn{width:100%;min-height:30dvh;background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:10px;font:15px/1.45 "JetBrains Mono",monospace;white-space:pre;overflow-x:auto}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+#cEdit{margin-top:16px;font-size:13px;min-height:36px;color:var(--dim)}
+#emptyList{display:none;padding:24px 16px;text-align:center;color:var(--dim)}
+#app.nosong #emptyList{display:block}
+#app.nosong #sheet,#app.nosong #bar,#app.nosong #notes{display:none}
+</style>
+<section id="bot">
+<div id="bar">
+<button id="bNotes" class="on" aria-label="Tampilkan atau sembunyikan catatan MD">MD</button>
+<div class="grp" title="Transpose chord"><button id="tDn" aria-label="Turun setengah nada">−</button><span id="tVal">0</span><button id="tUp" aria-label="Naik setengah nada">+</button></div>
+<div class="grp" title="Ukuran huruf chord"><button id="fDn" aria-label="Huruf chord lebih kecil">A−</button><button id="fUp" aria-label="Huruf chord lebih besar">A+</button></div>
+<div class="grp" title="Auto-scroll"><button id="sPlay" aria-label="Auto-scroll">▶</button><span id="sVal">1</span><button id="sSpd" aria-label="Ubah kecepatan">⇡</button></div>
+<a id="link" target="_blank" rel="noopener">Chord ↗</a>
+</div>
+<main id="sheet">
+<pre id="chord"></pre>
+<div id="paste">
+<p>Buka "Chord ↗", salin teks chord-nya, lalu tempel di sini.</p>
+<textarea id="pIn" spellcheck="false" placeholder="Tempel chord + lirik di sini…"></textarea>
+<div class="row"><button id="pSave" class="pri">Simpan chord</button><button id="pCancel">Batal</button></div>
+</div>
+<button id="cEdit">Ganti / tempel chord</button>
+</main>
+<div id="emptyList"><p>Setlist ini belum ada lagunya.</p><button id="addFirst" class="pri">+ Tambah lagu</button></div>
+</section>
+
+<style>
+#ov{position:absolute;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:5}
+#ov.show{display:flex}
+#ovHead{display:flex;align-items:center;gap:8px;padding:8px;border-bottom:1px solid var(--line);flex:none}
+#ovHead h2{margin:0;font-size:18px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ovBody{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px}
+.it{display:flex;align-items:center;gap:8px;text-align:left;font-size:17px;font-weight:600;min-height:52px;width:100%}
+.it b{color:var(--acc);width:1.4em;flex:none}
+.it span.t{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.it small{color:var(--dim);font-weight:400;font-size:13px}
+.it.cur{outline:2px solid var(--acc)}
+.sec{font-size:13px;color:var(--dim);margin:10px 2px 0}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.acts button{min-height:46px;font-size:14px}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--dim)}
+label input,label select,label textarea{background:var(--pan);border:1px solid var(--line);border-radius:9px;padding:9px 10px;font-size:16px;color:var(--ink)}
+label textarea{min-height:120px;resize:vertical}
+label textarea.mono{font:15px/1.45 "JetBrains Mono",monospace;white-space:pre;min-height:200px}
+.hint{font-size:12px;color:var(--dim);margin:0}
+.msg{background:var(--pan);border:1px solid var(--line);border-radius:9px;padding:10px;font-size:14px}
+#dlg{position:absolute;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:9;padding:20px}
+#dlg.show{display:flex}
+#dlg div{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:16px;max-width:360px;width:100%}
+#dlg p{margin:0 0 12px}
+#toast{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:20px;font-size:14px;display:none;z-index:10}
+</style>
+<div id="ov" role="dialog" aria-labelledby="ovT"><div id="ovHead"><button id="ovBack" aria-label="Kembali">‹</button><h2 id="ovT"></h2></div><div id="ovBody"></div></div>
+<div id="dlg" role="alertdialog"><div><p id="dlgT"></p><div class="row"><button id="dlgY" class="pri">Ya</button><button id="dlgN">Batal</button></div></div></div>
+<div id="toast" role="status"></div>
+</div>
+
+<script>
+{
+const SEED={id:'s1',name:'Setlist 1',songs:[
+ {id:'yesus-kami-puja',t:'Yesus Kami Puja',k:'F',u:'https://ukord.com/chord/yesus-kami-puja',n:`Intro: open chord
+Verse: keyboard
+Chorus: keyboard + pad
+Intro 1 bar [1 . 4 5 1.]
+Verse → Chorus
+Interlude: [|1...|5...|6...|5...|4.5.|3.6.|2...|55.|] lalu overtune ke G
+Chorus (G)`},
+ {id:'allah-itu-baik',t:'Allah Itu Baik',k:'G',u:'https://www.jrchord.com/allah-itu-baik-ir-welyar-kauntu',n:''},
+ {id:'allah-sanggup',t:'Allah Sanggup',k:'F',u:'https://www.jrchord.com/allah-sanggup',n:`Interlude: seperti intro
+Chorus 1: keyboard + gitar
+Chorus 2: "…(dulu…)" kick drum in
+[4.5.|5.6|6.6.] → Chorus`},
+ {id:'sungguh-indah-nama-yesus',t:'Sungguh Indah Nama Yesus',k:'C',u:'https://www.psalmnote.com/app/song/sungguh-indah-nama-yesus-chords-gloria-trio',n:`Intro: all [|1...|1...|6...|6...|2...|2...|5...|.5.555|]
+Back to chorus: [.5.555]`},
+ {id:'kekuatan-di-hidupku',t:'Kekuatan di Hidupku',k:'C',u:'https://www.jrchord.com/dalam-yesus-edward-chen',n:`Intro: open chord`}
+]};
+const NOTES=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
+const IDX={C:0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,F:5,'E#':5,'F#':6,Gb:6,G:7,'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11,Cb:11};
+const DEG=[0,2,4,5,7,9,11],MIN=[0,1,1,0,0,1,0];
+const $=s=>document.getElementById(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,10);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+/* ---------- data ---------- */
+function load(){
+ try{const d=JSON.parse(store.get('mdset2',''));if(d&&d.lists&&d.lists.length)return d}catch(e){}
+ const l=JSON.parse(JSON.stringify(SEED));l.pos=0;
+ for(const s of l.songs){ // ambil data versi 1 bila ada
+  s.c=store.get('mdset1:'+s.id+':chord','');s.tr=+store.get('mdset1:'+s.id+':tr',0);
+  const n=store.get('mdset1:'+s.id+':notes',null);if(n!=null)s.n=n;s.id=uid()}
+ return {v:2,cur:l.id,lists:[l]};
+}
+let D=load();
+const save=()=>store.set('mdset2',JSON.stringify(D));
+const L=()=>D.lists.find(l=>l.id==D.cur)||D.lists[0];
+const S=()=>L().songs[L().pos]||null;
+let fs=+store.get('mdset:fs',17),spd=+store.get('mdset:spd',1),playing=false,lock=null,editing=false;
+
+/* ---------- musik ---------- */
+const shift=(n,d)=>NOTES[((IDX[n]??0)+d+120)%12];
+const CH=/^([A-G](?:#|b)?)((?:m|maj|min|M|sus|dim|aug|add|\d|\(|\)|\+|-|#|b|°|ø)*)(?:\/([A-G](?:#|b)?))?$/;
+function trLine(line,d){
+ const toks=line.trim().split(/\s+/).filter(x=>x&&!/^[|.\-–:x\d()]+$/.test(x));
+ if(!toks.length||toks.filter(x=>CH.test(x)).length/toks.length<0.6)return null;
+ return esc(line).replace(/\S+/g,w=>{const m=w.match(CH);if(!m)return w;return '<span class="c">'+(d?shift(m[1],d):m[1])+m[2]+(m[3]?'/'+(d?shift(m[3],d):m[3]):'')+'</span>'});
+}
+const degName=(k,c)=>NOTES[((IDX[k]??0)+DEG[c-1])%12]+(MIN[c-1]?'m':'');
+function prog(k,s){
+ return '<div class="prog">'+s.replace(/^\|+|\|+$/g,'').split('|').map(b=>{
+  const cs=[...b.replace(/\s+/g,'')].map(c=>/[1-7]/.test(c)?'<b>'+degName(k,+c)+'</b>':'–').join(' ');
+  return '<span class="bar"><i>'+esc(b.trim()||'·')+'</i>'+cs+'</span>'}).join('')+'</div>';
+}
+
+/* ---------- tampilan utama ---------- */
+function fit(){
+ const el=$('notes');if(editing||!el.offsetHeight)return;
+ let lo=10,hi=30;
+ while(hi-lo>0.5){const m=(lo+hi)/2;el.style.fontSize=m+'px';(el.scrollHeight<=el.clientHeight+1)?lo=m:hi=m}
+ el.style.fontSize=lo+'px';
+}
+function fitChord(){
+ const el=$('chord');if(!el.textContent||!el.clientWidth){el.style.fontSize='';return}
+ let lo=8,hi=fs;el.style.fontSize=hi+'px';
+ if(el.scrollWidth<=el.clientWidth)return;
+ while(hi-lo>0.25){const m=(lo+hi)/2;el.style.fontSize=m+'px';(el.scrollWidth<=el.clientWidth)?lo=m:hi=m}
+ el.style.fontSize=lo+'px';
+}
+function renderNotes(){
+ const s=S(),el=$('notes');editing=false;if(!s)return;
+ const lines=(s.n||'').split('\n').filter(l=>l.trim());
+ el.innerHTML=(lines.length?'<ul>'+lines.map(l=>{
+  const ps=[];const t=esc(l).replace(/\[([^\]]*)\]/g,(m,p)=>{ps.push(p);return '<span class="pn">'+p+'</span>'});
+  return '<li>'+t+ps.map(p=>prog(s.k,p)).join('')+'</li>'}).join('')+'</ul>':'<p class="empty">Belum ada catatan MD untuk lagu ini.</p>')
+  +'<button id="nE" aria-label="Edit lagu">Edit</button>';
+ $('nE').onclick=()=>songForm(L().pos);
+ fit();
+}
+function renderChord(){
+ const s=S();if(!s)return;const d=s.tr||0;
+ $('tVal').textContent=(d>0?'+':'')+d;
+ const empty=!s.c;
+ $('paste').classList.toggle('show',empty);$('cEdit').style.display=empty?'none':'';
+ if(empty){$('chord').innerHTML='';$('pIn').value='';return}
+ $('chord').innerHTML=s.c.split('\n').map(l=>trLine(l,d)??esc(l)).join('\n');fitChord();
+}
+function render(){
+ const l=L(),n=l.songs.length;
+ if(l.pos>=n)l.pos=Math.max(0,n-1);
+ const s=S();
+ $('lname').textContent=l.name+(n?' · '+(l.pos+1)+'/'+n:'');
+ $('app').classList.toggle('nosong',!s);
+ $('prev').disabled=!s||l.pos==0;$('next').disabled=!s||l.pos>=n-1;
+ if(!s){$('name').textContent='Setlist kosong';$('key').style.display='none';return}
+ $('key').style.display='';$('name').textContent=(l.pos+1)+'. '+s.t;$('key').textContent=s.k;
+ if(s.u){$('link').href=s.u;$('link').style.display=''}else $('link').style.display='none';
+ renderNotes();renderChord();$('sheet').scrollTop=0;
+}
+function go(i){const l=L();if(i<0||i>=l.songs.length)return;l.pos=i;save();stop();closeOv();render()}
+function setFs(v){fs=Math.min(34,Math.max(12,v));$('sheet').style.setProperty('--fs',fs+'px');store.set('mdset:fs',fs);fitChord()}
+let raf,last,acc=0;
+function step(t){if(!playing)return;if(last){acc+=(t-last)*spd*0.012;const px=Math.floor(acc);if(px){$('sheet').scrollTop+=px;acc-=px}}last=t;raf=requestAnimationFrame(step)}
+function play(){playing=true;last=0;$('sPlay').classList.add('on');$('sPlay').textContent='❚❚';raf=requestAnimationFrame(step)}
+function stop(){playing=false;cancelAnimationFrame(raf);$('sPlay').classList.remove('on');$('sPlay').textContent='▶'}
+async function wake(){try{if(!lock&&navigator.wakeLock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>lock=null)}}catch(e){}}
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',2200)}
+function ask(t,fn){$('dlgT').textContent=t;$('dlg').classList.add('show');$('dlgY').onclick=()=>{$('dlg').classList.remove('show');fn()};$('dlgN').onclick=()=>$('dlg').classList.remove('show')}
+
+/* ---------- layar menu ---------- */
+let back=null;
+function openOv(title,html,onBack){$('ovT').textContent=title;$('ovBody').innerHTML=html;$('ov').classList.add('show');back=onBack||closeOv;$('ovBody').scrollTop=0}
+function closeOv(){$('ov').classList.remove('show')}
+$('ovBack').onclick=()=>back&&back();
+
+function menu(){
+ const l=L();stop();
+ openOv(l.name,
+  '<div class="acts"><button id="mAdd" class="pri">+ Tambah lagu</button><button id="mLists">Ganti setlist</button><button id="mShare">Bagikan / Export</button><button id="mImp">Import</button></div>'
+  +'<p class="sec">Lagu ('+l.songs.length+')</p>'
+  +l.songs.map((s,i)=>'<button class="it'+(i==l.pos?' cur':'')+'" data-i="'+i+'"><b>'+(i+1)+'</b><span class="t">'+esc(s.t)+'</span><span class="key">'+esc(s.k)+'</span></button>').join('')
+  +(l.songs.length?'<p class="hint">Tap lagu untuk membuka. Untuk edit, ubah urutan atau hapus, buka lagunya lalu tekan "Edit".</p>':''));
+ $('ovBody').onclick=e=>{const b=e.target.closest('.it');if(b)go(+b.dataset.i)};
+ $('mAdd').onclick=()=>songForm(-1,menu);$('mLists').onclick=lists;$('mShare').onclick=share;$('mImp').onclick=imp;
+}
+function songForm(i,ret){
+ const l=L(),s=i>=0?l.songs[i]:{t:'',k:'C',u:'',n:'',c:'',tr:0};ret=ret||closeOv;
+ openOv(i>=0?'Edit lagu':'Lagu baru',
+  '<label>Judul<input id="fT" value="'+esc(s.t)+'" autocomplete="off"></label>'
+  +'<label>Nada dimainkan<select id="fK">'+NOTES.map(k=>'<option'+(k==s.k?' selected':'')+'>'+k+'</option>').join('')+'</select></label>'
+  +'<label>Link chord<input id="fU" type="url" value="'+esc(s.u)+'" placeholder="https://…" autocomplete="off"></label>'
+  +'<label>Catatan MD<textarea id="fN" placeholder="Intro: open chord\nInterlude: [|1...|5...|6...|4...|]">'+esc(s.n)+'</textarea></label>'
+  +'<p class="hint">Progresi angka tulis di dalam [ ], misalnya [1 . 4 5]. Nanti otomatis muncul nama chordnya.</p>'
+  +'<label>Chord + lirik (tempel)<textarea id="fC" class="mono" spellcheck="false">'+esc(s.c)+'</textarea></label>'
+  +'<div class="row"><button id="fS" class="pri">Simpan</button><button id="fX">Batal</button></div>'
+  +(i>=0?'<p class="sec">Urutan & hapus</p><div class="row"><button id="mvU"'+(i==0?' disabled':'')+'>↑ Naik</button><button id="mvD"'+(i>=l.songs.length-1?' disabled':'')+'>↓ Turun</button><button id="fDel" class="del">Hapus lagu</button></div>':''),ret);
+ $('fX').onclick=ret;
+ $('fS').onclick=()=>{
+  const t=$('fT').value.trim();if(!t){toast('Judul belum diisi');$('fT').focus();return}
+  const o={...s,t,k:$('fK').value,u:$('fU').value.trim(),n:$('fN').value.replace(/\s+$/,''),c:$('fC').value.replace(/\s+$/,'')};
+  if(i>=0)l.songs[i]=o;else{o.id=uid();o.tr=0;l.songs.push(o);l.pos=l.songs.length-1}
+  save();closeOv();render();toast('Tersimpan')};
+ if(i>=0){
+  const mv=d=>{const a=l.songs,[x]=a.splice(i,1);a.splice(i+d,0,x);l.pos=i+d;save();render();songForm(i+d,ret);toast('Urutan diubah')};
+  $('mvU').onclick=()=>mv(-1);$('mvD').onclick=()=>mv(1);
+  $('fDel').onclick=()=>ask('Hapus lagu "'+s.t+'" dari setlist ini?',()=>{l.songs.splice(i,1);save();closeOv();render();toast('Lagu dihapus')});
+ }
+}
+function lists(){
+ openOv('Semua setlist',
+  '<div class="acts"><button id="lNew" class="pri">+ Setlist baru</button><button id="lDup">Duplikat setlist ini</button><button id="lRen">Ganti nama</button><button id="lDel" class="del">Hapus setlist ini</button></div>'
+  +'<p class="sec">Pilih setlist</p>'
+  +D.lists.map(x=>'<button class="it'+(x.id==D.cur?' cur':'')+'" data-id="'+esc(x.id)+'"><span class="t">'+esc(x.name)+'</span><small>'+x.songs.length+' lagu</small></button>').join(''),menu);
+ $('ovBody').onclick=e=>{const b=e.target.closest('.it');if(b){D.cur=b.dataset.id;save();render();menu()}};
+ $('lNew').onclick=()=>nameForm('Setlist baru','',n=>{const x={id:uid(),name:n,songs:[],pos:0};D.lists.push(x);D.cur=x.id;save();render();menu()});
+ $('lRen').onclick=()=>nameForm('Ganti nama setlist',L().name,n=>{L().name=n;save();render();lists()});
+ $('lDup').onclick=()=>{const x=JSON.parse(JSON.stringify(L()));x.id=uid();x.name+=' (salinan)';x.songs.forEach(s=>s.id=uid());D.lists.push(x);D.cur=x.id;save();render();lists();toast('Setlist diduplikat')};
+ $('lDel').onclick=()=>{if(D.lists.length<2){toast('Minimal harus ada satu setlist');return}
+  ask('Hapus setlist "'+L().name+'" beserta semua lagunya?',()=>{D.lists=D.lists.filter(x=>x.id!=D.cur);D.cur=D.lists[0].id;save();render();lists();toast('Setlist dihapus')})};
+}
+function nameForm(title,val,done){
+ openOv(title,'<label>Nama setlist<input id="nmI" value="'+esc(val)+'" placeholder="mis. Ibadah Minggu 14 Des" autocomplete="off"></label><div class="row"><button id="nmS" class="pri">Simpan</button><button id="nmX">Batal</button></div>',lists);
+ $('nmI').focus();$('nmX').onclick=lists;
+ $('nmS').onclick=()=>{const n=$('nmI').value.trim();if(!n){toast('Nama belum diisi');return}done(n)};
+}
+
+/* ---------- export / import ---------- */
+const pack=all=>JSON.stringify(all?{app:'md-chordnote',v:2,lists:D.lists}:{app:'md-chordnote',v:2,list:L()},null,1);
+const fname=all=>(all?'backup-setlist':L().name).replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')+'.json';
+function share(){
+ openOv('Bagikan / Export',
+  '<p class="msg">Kirim setlist ini ke player (lewat WhatsApp, dll.). Mereka buka app ini lalu pilih <b>Import</b>. Catatan, chord, dan urutan ikut terkirim.</p>'
+  +'<div class="acts"><button id="eShare" class="pri">Bagikan file</button><button id="eCopy">Salin sebagai teks</button><button id="eDl">Unduh file .json</button><button id="eAll">Backup semua setlist</button></div>',menu);
+ const file=all=>new File([pack(all)],fname(all),{type:'application/json'});
+ $('eShare').onclick=async()=>{try{const f=file(false);if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:L().name});return}throw 0}catch(e){if(e&&e.name=='AbortError')return;toast('Bagikan tidak didukung di sini, pakai "Salin sebagai teks"')}};
+ $('eCopy').onclick=async()=>{try{await navigator.clipboard.writeText(pack(false));toast('Tersalin, tinggal tempel di WhatsApp')}catch(e){toast('Gagal menyalin')}};
+ const dl=all=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(file(all));a.download=fname(all);document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('File diunduh')}catch(e){toast('Unduh tidak didukung di sini')}};
+ $('eDl').onclick=()=>dl(false);$('eAll').onclick=()=>dl(true);
+}
+function imp(){
+ openOv('Import setlist',
+  '<label>Pilih file .json<input id="iF" type="file" accept=".json,application/json,text/plain"></label>'
+  +'<p class="sec">atau tempel teks yang dikirim</p><label>Teks setlist<textarea id="iT" class="mono" spellcheck="false" placeholder=\'{"app":"md-chordnote", …}\'></textarea></label>'
+  +'<div class="row"><button id="iGo" class="pri">Import</button></div><p class="hint">Setlist yang di-import ditambahkan sebagai setlist baru. Setlist yang sudah ada tidak berubah.</p>',menu);
+ $('iF').onchange=async e=>{const f=e.target.files[0];if(f){$('iT').value=await f.text();doImp()}};
+ $('iGo').onclick=doImp;
+}
+function clean(x){
+ return {id:uid(),name:String(x.name||'Setlist').slice(0,80),pos:0,songs:(Array.isArray(x.songs)?x.songs:[]).map(s=>({id:uid(),t:String(s.t||'Tanpa judul'),k:NOTES.includes(s.k)?s.k:(IDX[s.k]!=null?NOTES[IDX[s.k]]:'C'),u:/^https?:\/\//.test(s.u||'')?String(s.u):'',n:String(s.n||''),c:String(s.c||''),tr:Number.isInteger(s.tr)?Math.max(-6,Math.min(6,s.tr)):0}))};
+}
+function doImp(){
+ let o;try{o=JSON.parse($('iT').value)}catch(e){toast('Format tidak dikenali');return}
+ const arr=o&&o.app=='md-chordnote'?(o.lists||(o.list?[o.list]:[])):[];
+ if(!arr.length){toast('Bukan file setlist MD');return}
+ const add=arr.map(clean);
+ add.forEach(x=>{if(D.lists.some(y=>y.name==x.name))x.name+=' (import)'});
+ D.lists.push(...add);D.cur=add[0].id;save();render();menu();toast(add.length+' setlist di-import');
+}
+
+/* ---------- event ---------- */
+$('pick').onclick=()=>{menu();wake()};
+$('prev').onclick=()=>{go(L().pos-1);wake()};$('next').onclick=()=>{go(L().pos+1);wake()};
+$('addFirst').onclick=()=>songForm(-1);
+$('bNotes').onclick=()=>{const off=$('app').classList.toggle('nonotes');$('bNotes').classList.toggle('on',!off);if(!off)fit()};
+const tr=d=>{const s=S();if(!s)return;s.tr=((s.tr||0)+d+18)%12-6;save();renderChord()};
+$('tUp').onclick=()=>tr(1);$('tDn').onclick=()=>tr(-1);
+$('fUp').onclick=()=>setFs(fs+2);$('fDn').onclick=()=>setFs(fs-2);
+$('sPlay').onclick=()=>{playing?stop():play();wake()};
+$('sSpd').onclick=()=>{spd=spd>=5?1:spd+1;$('sVal').textContent=spd;store.set('mdset:spd',spd)};
+$('pSave').onclick=()=>{const s=S(),v=$('pIn').value.replace(/\s+$/,'');if(s&&v){s.c=v;save()}renderChord()};
+$('pCancel').onclick=()=>{if(S()&&S().c)renderChord()};
+$('cEdit').onclick=()=>{$('pIn').value=S().c;$('chord').innerHTML='';$('paste').classList.add('show');$('cEdit').style.display='none';stop()};
+$('sheet').addEventListener('touchstart',()=>playing&&stop(),{passive:true});
+document.addEventListener('keydown',e=>{if(/TEXTAREA|INPUT|SELECT/.test(e.target.tagName)||$('ov').classList.contains('show'))return;if(e.key=='ArrowRight'||e.key=='PageDown')go(L().pos+1);if(e.key=='ArrowLeft'||e.key=='PageUp')go(L().pos-1);if(e.key==' '){e.preventDefault();playing?stop():play()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'&&lock===null&&playing)wake()});
+const ro=new ResizeObserver(()=>fit());ro.observe($('top'));
+const ro2=new ResizeObserver(()=>fitChord());ro2.observe($('sheet'));
+document.fonts&&document.fonts.ready.then(()=>{fit();fitChord()});
+$('sVal').textContent=spd;setFs(fs);save();render();
+/* PWA: aktif bila di-hosting sendiri (Vercel/GitHub Pages) */
+try{if('serviceWorker' in navigator&&(location.protocol=='https:'||location.hostname=='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+}
+</script>
+</body>
+</html>
