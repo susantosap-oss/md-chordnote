@@ -82,6 +82,13 @@ button.del{color:var(--acc)}
 #sheet{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:10px 12px 50%;--fs:17px}
 #chord{font-family:"JetBrains Mono",monospace;font-size:var(--fs);line-height:1.45;white-space:pre;margin:0;overflow:hidden}
 #chord .c{color:var(--chd);font-weight:700}
+#links{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+#links a,#links button{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:var(--pan);color:var(--ink);text-decoration:none;font-size:13px;font-weight:600}
+#links a.yt{border-color:#ff0033}
+#links a.yt::before{content:"";border-style:solid;border-width:5px 0 5px 8px;border-color:transparent transparent transparent #ff0033}
+#links .add{color:var(--dim);font-weight:400}
+#ytBox{display:flex;gap:6px;width:100%}
+#ytBox input{flex:1;background:var(--pan);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:16px}
 #paste{display:none;flex-direction:column;gap:8px}
 #paste.show{display:flex}
 #paste p{margin:0;color:var(--dim);font-size:14px}
@@ -99,10 +106,10 @@ button.del{color:var(--acc)}
 <div class="grp opt" title="Ukuran huruf chord"><button id="fDn" aria-label="Huruf chord lebih kecil">A−</button><button id="fUp" aria-label="Huruf chord lebih besar">A+</button></div>
 <div class="grp" title="Auto-scroll"><button id="sPlay" aria-label="Auto-scroll">▶</button><button id="sDn" aria-label="Scroll lebih lambat">−</button><span id="sVal">1</span><button id="sUp" aria-label="Scroll lebih cepat">+</button></div>
 <button id="bInst" class="opt" aria-label="Tampilan untuk alat musik">Chord</button>
-<a id="link" class="opt" target="_blank" rel="noopener" aria-label="Buka chord asli">↗</a>
 <button id="bMore" aria-label="Tombol lainnya" aria-expanded="false">⋯</button>
 </div>
 <main id="sheet">
+<div id="links"></div>
 <pre id="chord"></pre>
 <div id="paste">
 <p>Buka "Chord ↗", salin teks chord-nya, lalu tempel di sini.</p>
@@ -239,6 +246,16 @@ function renderChord(){
  if(empty){$('chord').innerHTML='';$('pIn').value='';return}
  $('chord').innerHTML=s.c.split('\n').map(l=>trLine(l,d,s.k,inst=='bass')??esc(l)).join('\n');fitChord();
 }
+const isUrl=u=>/^https?:\/\/\S+$/i.test(u||'');
+function renderLinks(edit){
+ const s=S(),el=$('links');if(!s){el.innerHTML='';return}
+ if(edit){el.innerHTML='<div id="ytBox"><input id="ytIn" type="url" inputmode="url" placeholder="Link YouTube (https://youtu.be/…)" value="'+esc(s.y||'')+'" aria-label="Link YouTube"><button id="ytS" class="pri">Simpan</button><button id="ytX">Batal</button></div>';
+  $('ytIn').focus();$('ytX').onclick=()=>renderLinks();
+  $('ytS').onclick=()=>{const v=$('ytIn').value.trim();if(v&&!isUrl(v)){toast('Link harus diawali https://');return}s.y=v;save();renderLinks();toast(v?'Link YouTube tersimpan':'Link YouTube dihapus')};return}
+ el.innerHTML=(isUrl(s.u)?'<a href="'+esc(s.u)+'" target="_blank" rel="noopener">Chord asli ↗</a>':'')
+  +(isUrl(s.y)?'<a class="yt" href="'+esc(s.y)+'" target="_blank" rel="noopener">YouTube</a><button class="add" id="ytE" aria-label="Ubah link YouTube">Ubah</button>':'<button class="add" id="ytE">+ Link YouTube</button>');
+ $('ytE').onclick=()=>renderLinks(true);
+}
 function render(){
  const l=L(),n=l.songs.length;
  if(l.pos>=n)l.pos=Math.max(0,n-1);
@@ -248,7 +265,7 @@ function render(){
  $('prev').disabled=!s||l.pos==0;$('next').disabled=!s||l.pos>=n-1;
  if(!s){$('name').textContent='Setlist kosong';$('key').style.display='none';return}
  $('key').style.display='';$('name').textContent=(l.pos+1)+'. '+s.t;$('key').textContent=s.k;
- if(s.u){$('link').href=s.u;$('link').style.display=''}else $('link').style.display='none';
+ renderLinks();
  renderNotes();renderChord();$('sheet').scrollTop=0;
 }
 function go(i){const l=L();if(i<0||i>=l.songs.length)return;l.pos=i;save();stop();closeOv();render()}
@@ -278,11 +295,12 @@ function menu(){
  $('mAdd').onclick=()=>songForm(-1,menu);$('mLists').onclick=lists;$('mShare').onclick=share;$('mImp').onclick=imp;
 }
 function songForm(i,ret){
- const l=L(),s=i>=0?l.songs[i]:{t:'',k:'C',u:'',n:'',c:'',tr:0};ret=ret||closeOv;
+ const l=L(),s=i>=0?l.songs[i]:{t:'',k:'C',u:'',y:'',n:'',c:'',tr:0};ret=ret||closeOv;
  openOv(i>=0?'Edit lagu':'Lagu baru',
   '<label>Judul<input id="fT" value="'+esc(s.t)+'" autocomplete="off"></label>'
   +'<label>Nada dimainkan<select id="fK">'+NOTES.map(k=>'<option'+(k==s.k?' selected':'')+'>'+k+'</option>').join('')+'</select></label>'
   +'<label>Link chord<input id="fU" type="url" value="'+esc(s.u)+'" placeholder="https://…" autocomplete="off"></label>'
+  +'<label>Link YouTube<input id="fY" type="url" value="'+esc(s.y)+'" placeholder="https://youtu.be/…" autocomplete="off"></label>'
   +'<label>Catatan MD<textarea id="fN" placeholder="Intro: open chord\nInterlude: [|1...|5...|6...|4...|]">'+esc(s.n)+'</textarea></label>'
   +'<p class="hint">Progresi angka tulis di dalam [ ], misalnya [1 . 4 5]. Nanti otomatis muncul nama chordnya.</p>'
   +'<label>Chord + lirik (tempel)<textarea id="fC" class="mono" spellcheck="false">'+esc(s.c)+'</textarea></label>'
@@ -291,7 +309,7 @@ function songForm(i,ret){
  $('fX').onclick=ret;
  $('fS').onclick=()=>{
   const t=$('fT').value.trim();if(!t){toast('Judul belum diisi');$('fT').focus();return}
-  const o={...s,t,k:$('fK').value,u:$('fU').value.trim(),n:$('fN').value.replace(/\s+$/,''),c:$('fC').value.replace(/\s+$/,'')};
+  const o={...s,t,k:$('fK').value,u:$('fU').value.trim(),y:$('fY').value.trim(),n:$('fN').value.replace(/\s+$/,''),c:$('fC').value.replace(/\s+$/,'')};
   if(i>=0)l.songs[i]=o;else{o.id=uid();o.tr=0;l.songs.push(o);l.pos=l.songs.length-1}
   save();closeOv();render();toast('Tersimpan')};
  if(i>=0){
@@ -340,7 +358,7 @@ function imp(){
  $('iGo').onclick=doImp;
 }
 function clean(x){
- return {id:uid(),name:String(x.name||'Setlist').slice(0,80),pos:0,songs:(Array.isArray(x.songs)?x.songs:[]).map(s=>({id:uid(),t:String(s.t||'Tanpa judul'),k:NOTES.includes(s.k)?s.k:(IDX[s.k]!=null?NOTES[IDX[s.k]]:'C'),u:/^https?:\/\//.test(s.u||'')?String(s.u):'',n:String(s.n||''),c:String(s.c||''),tr:Number.isInteger(s.tr)?Math.max(-6,Math.min(6,s.tr)):0}))};
+ return {id:uid(),name:String(x.name||'Setlist').slice(0,80),pos:0,songs:(Array.isArray(x.songs)?x.songs:[]).map(s=>({id:uid(),t:String(s.t||'Tanpa judul'),k:NOTES.includes(s.k)?s.k:(IDX[s.k]!=null?NOTES[IDX[s.k]]:'C'),u:/^https?:\/\//.test(s.u||'')?String(s.u):'',y:/^https?:\/\//.test(s.y||'')?String(s.y):'',n:String(s.n||''),c:String(s.c||''),tr:Number.isInteger(s.tr)?Math.max(-6,Math.min(6,s.tr)):0}))};
 }
 function doImp(){
  let o;try{o=JSON.parse($('iT').value)}catch(e){toast('Format tidak dikenali');return}
