@@ -63,12 +63,13 @@ button.del{color:var(--acc)}
 #bot{flex:1 1 0;display:flex;flex-direction:column;min-height:0;overflow:hidden}
 #bar{display:flex;flex-wrap:wrap;gap:3px;padding:5px 4px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);flex:none}
 #bar>*{flex:none}
-#bar button{min-width:34px;padding:0 6px}
+#bar button{min-width:30px;padding:0 5px}
 #bar a{display:inline-flex;align-items:center;min-height:40px;padding:0 7px;border-radius:9px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:13px}
 .grp{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:9px}
 .grp button{border:0;background:none}
-.grp span{font-size:12px;color:var(--dim);min-width:2.2em;text-align:center}
-#bNotes{font-size:13px}
+.grp span{font-size:12px;color:var(--dim);min-width:1.7em;text-align:center}
+#bNotes,#bInst{font-size:13px}
+#bInst.bass{background:var(--chd);border-color:var(--chd);color:#111}
 #sheet{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:10px 12px 50%;--fs:17px}
 #chord{font-family:"JetBrains Mono",monospace;font-size:var(--fs);line-height:1.45;white-space:pre;margin:0;overflow:hidden}
 #chord .c{color:var(--chd);font-weight:700}
@@ -88,7 +89,8 @@ button.del{color:var(--acc)}
 <div class="grp" title="Transpose chord"><button id="tDn" aria-label="Turun setengah nada">−</button><span id="tVal">0</span><button id="tUp" aria-label="Naik setengah nada">+</button></div>
 <div class="grp" title="Ukuran huruf chord"><button id="fDn" aria-label="Huruf chord lebih kecil">A−</button><button id="fUp" aria-label="Huruf chord lebih besar">A+</button></div>
 <div class="grp" title="Auto-scroll"><button id="sPlay" aria-label="Auto-scroll">▶</button><span id="sVal">1</span><button id="sSpd" aria-label="Ubah kecepatan">⇡</button></div>
-<a id="link" target="_blank" rel="noopener">Chord ↗</a>
+<button id="bInst" aria-label="Tampilan untuk alat musik">Chord</button>
+<a id="link" target="_blank" rel="noopener" aria-label="Buka chord asli">↗</a>
 </div>
 <main id="sheet">
 <pre id="chord"></pre>
@@ -173,15 +175,20 @@ let D=load();
 const save=()=>store.set('mdset2',JSON.stringify(D));
 const L=()=>D.lists.find(l=>l.id==D.cur)||D.lists[0];
 const S=()=>L().songs[L().pos]||null;
-let fs=+store.get('mdset:fs',17),spd=+store.get('mdset:spd',1),playing=false,lock=null,editing=false;
+let inst=store.get('mdset:inst','chord'),fs=+store.get('mdset:fs',17),spd=+store.get('mdset:spd',1),playing=false,lock=null,editing=false;
 
 /* ---------- musik ---------- */
 const shift=(n,d)=>NOTES[((IDX[n]??0)+d+120)%12];
 const CH=/^([A-G](?:#|b)?)((?:m|maj|min|M|sus|dim|aug|add|\d|\(|\)|\+|-|#|b|°|ø)*)(?:\/([A-G](?:#|b)?))?$/;
-function trLine(line,d){
+const DN=['1','b2','2','b3','3','4','#4','5','b6','6','b7','7'];
+const dg=(n,k)=>DN[((IDX[n]??0)-(IDX[k]??0)+12)%12];
+function trLine(line,d,k,bass){
  const toks=line.trim().split(/\s+/).filter(x=>x&&!/^[|.\-–:x\d()]+$/.test(x));
  if(!toks.length||toks.filter(x=>CH.test(x)).length/toks.length<0.6)return null;
- return esc(line).replace(/\S+/g,w=>{const m=w.match(CH);if(!m)return w;return '<span class="c">'+(d?shift(m[1],d):m[1])+m[2]+(m[3]?'/'+(d?shift(m[3],d):m[3]):'')+'</span>'});
+ return esc(line).replace(/\S+/g,w=>{const m=w.match(CH);if(!m)return w;
+  const r=d?shift(m[1],d):m[1],b=m[3]?(d?shift(m[3],d):m[3]):'';
+  const t=bass?dg(b||r,k).padEnd(w.length):r+m[2]+(b?'/'+b:'');
+  return '<span class="c">'+t+'</span>'});
 }
 const degName=(k,c)=>NOTES[((IDX[k]??0)+DEG[c-1])%12]+(MIN[c-1]?'m':'');
 function prog(k,s){
@@ -220,7 +227,7 @@ function renderChord(){
  const empty=!s.c;
  $('paste').classList.toggle('show',empty);$('cEdit').style.display=empty?'none':'';
  if(empty){$('chord').innerHTML='';$('pIn').value='';return}
- $('chord').innerHTML=s.c.split('\n').map(l=>trLine(l,d)??esc(l)).join('\n');fitChord();
+ $('chord').innerHTML=s.c.split('\n').map(l=>trLine(l,d,s.k,inst=='bass')??esc(l)).join('\n');fitChord();
 }
 function render(){
  const l=L(),n=l.songs.length;
@@ -340,6 +347,8 @@ $('prev').onclick=()=>{go(L().pos-1);wake()};$('next').onclick=()=>{go(L().pos+1
 $('addFirst').onclick=()=>songForm(-1);
 $('bNotes').onclick=()=>{const off=$('app').classList.toggle('nonotes');$('bNotes').classList.toggle('on',!off);if(!off)fit()};
 const tr=d=>{const s=S();if(!s)return;s.tr=((s.tr||0)+d+18)%12-6;save();renderChord()};
+const setInst=v=>{inst=v;store.set('mdset:inst',v);$('bInst').textContent=v=='bass'?'Bass 123':'Chord';$('bInst').classList.toggle('bass',v=='bass');renderChord()};
+$('bInst').onclick=()=>{setInst(inst=='bass'?'chord':'bass');toast(inst=='bass'?'Mode bass: angka not bass di nada '+(S()?S().k:''):'Mode chord: gitar / keyboard')};
 $('tUp').onclick=()=>tr(1);$('tDn').onclick=()=>tr(-1);
 $('fUp').onclick=()=>setFs(fs+2);$('fDn').onclick=()=>setFs(fs-2);
 $('sPlay').onclick=()=>{playing?stop():play();wake()};
@@ -353,7 +362,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='
 const ro=new ResizeObserver(()=>fit());ro.observe($('top'));
 const ro2=new ResizeObserver(()=>fitChord());ro2.observe($('sheet'));
 document.fonts&&document.fonts.ready.then(()=>{fit();fitChord()});
-$('sVal').textContent=spd;setFs(fs);save();render();
+$('sVal').textContent=spd;setFs(fs);save();render();setInst(inst);
 /* PWA: aktif bila di-hosting sendiri (Vercel/GitHub Pages) */
 try{if('serviceWorker' in navigator&&(location.protocol=='https:'||location.hostname=='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
