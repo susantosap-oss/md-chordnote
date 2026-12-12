@@ -69,6 +69,15 @@ button.del{color:var(--acc)}
 .grp button{border:0;background:none}
 .grp span{font-size:12px;color:var(--dim);min-width:1.7em;text-align:center}
 #bNotes,#bInst{font-size:13px}
+#bMore{display:none}
+@media (max-width:399px){#bMore{display:inline-block}#bar .opt{display:none!important}#bar.open .opt{display:inline-flex!important}#bar.open{justify-content:flex-start}#bar.open #bMore{background:var(--line)}}
+@media (orientation:landscape) and (min-aspect-ratio:4/3){
+ #app{flex-direction:row;max-width:none}
+ #top{height:auto;width:40%;border-bottom:0;border-right:2px solid var(--acc)}
+ #app.nonotes{flex-direction:column}
+ #app.nonotes #top{width:auto;border-right:0;border-bottom:2px solid var(--acc)}
+ #bot{flex:1 1 0;min-width:0}
+}
 #bInst.bass{background:var(--chd);border-color:var(--chd);color:#111}
 #sheet{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:10px 12px 50%;--fs:17px}
 #chord{font-family:"JetBrains Mono",monospace;font-size:var(--fs);line-height:1.45;white-space:pre;margin:0;overflow:hidden}
@@ -87,10 +96,11 @@ button.del{color:var(--acc)}
 <div id="bar">
 <button id="bNotes" class="on" aria-label="Tampilkan atau sembunyikan catatan MD">MD</button>
 <div class="grp" title="Transpose chord"><button id="tDn" aria-label="Turun setengah nada">−</button><span id="tVal">0</span><button id="tUp" aria-label="Naik setengah nada">+</button></div>
-<div class="grp" title="Ukuran huruf chord"><button id="fDn" aria-label="Huruf chord lebih kecil">A−</button><button id="fUp" aria-label="Huruf chord lebih besar">A+</button></div>
+<div class="grp opt" title="Ukuran huruf chord"><button id="fDn" aria-label="Huruf chord lebih kecil">A−</button><button id="fUp" aria-label="Huruf chord lebih besar">A+</button></div>
 <div class="grp" title="Auto-scroll"><button id="sPlay" aria-label="Auto-scroll">▶</button><button id="sDn" aria-label="Scroll lebih lambat">−</button><span id="sVal">1</span><button id="sUp" aria-label="Scroll lebih cepat">+</button></div>
-<button id="bInst" aria-label="Tampilan untuk alat musik">Chord</button>
-<a id="link" target="_blank" rel="noopener" aria-label="Buka chord asli">↗</a>
+<button id="bInst" class="opt" aria-label="Tampilan untuk alat musik">Chord</button>
+<a id="link" class="opt" target="_blank" rel="noopener" aria-label="Buka chord asli">↗</a>
+<button id="bMore" aria-label="Tombol lainnya" aria-expanded="false">⋯</button>
 </div>
 <main id="sheet">
 <pre id="chord"></pre>
@@ -349,6 +359,7 @@ $('bNotes').onclick=()=>{const off=$('app').classList.toggle('nonotes');$('bNote
 const tr=d=>{const s=S();if(!s)return;s.tr=((s.tr||0)+d+18)%12-6;save();renderChord()};
 const setInst=v=>{inst=v;store.set('mdset:inst',v);$('bInst').textContent=v=='bass'?'123':'Chord';$('bInst').classList.toggle('bass',v=='bass');renderChord()};
 $('bInst').onclick=()=>{setInst(inst=='bass'?'chord':'bass');toast(inst=='bass'?'Mode bass: angka not bass di nada '+(S()?S().k:''):'Mode chord: gitar / keyboard')};
+$('bMore').onclick=()=>{const o=$('bar').classList.toggle('open');$('bMore').setAttribute('aria-expanded',o)};
 $('tUp').onclick=()=>tr(1);$('tDn').onclick=()=>tr(-1);
 $('fUp').onclick=()=>setFs(fs+2);$('fDn').onclick=()=>setFs(fs-2);
 $('sPlay').onclick=()=>{playing?stop():play();wake()};
@@ -359,7 +370,10 @@ $('pCancel').onclick=()=>{if(S()&&S().c)renderChord()};
 $('cEdit').onclick=()=>{$('pIn').value=S().c;$('chord').innerHTML='';$('paste').classList.add('show');$('cEdit').style.display='none';stop()};
 $('sheet').addEventListener('touchstart',()=>playing&&stop(),{passive:true});
 document.addEventListener('keydown',e=>{if(/TEXTAREA|INPUT|SELECT/.test(e.target.tagName)||$('ov').classList.contains('show'))return;if(e.key=='ArrowRight'||e.key=='PageDown')go(L().pos+1);if(e.key=='ArrowLeft'||e.key=='PageUp')go(L().pos-1);if(e.key==' '){e.preventDefault();playing?stop():play()}});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'&&lock===null&&playing)wake()});
+/* layar tetap menyala selama app terbuka */
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible')wake()});
+document.addEventListener('pointerdown',()=>{if(!lock)wake()},{passive:true});
+wake();
 const ro=new ResizeObserver(()=>fit());ro.observe($('top'));
 const ro2=new ResizeObserver(()=>fitChord());ro2.observe($('sheet'));
 document.fonts&&document.fonts.ready.then(()=>{fit();fitChord()});
