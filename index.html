@@ -88,7 +88,7 @@ button.del{color:var(--acc)}
 <button id="bNotes" class="on" aria-label="Tampilkan atau sembunyikan catatan MD">MD</button>
 <div class="grp" title="Transpose chord"><button id="tDn" aria-label="Turun setengah nada">−</button><span id="tVal">0</span><button id="tUp" aria-label="Naik setengah nada">+</button></div>
 <div class="grp" title="Ukuran huruf chord"><button id="fDn" aria-label="Huruf chord lebih kecil">A−</button><button id="fUp" aria-label="Huruf chord lebih besar">A+</button></div>
-<div class="grp" title="Auto-scroll"><button id="sPlay" aria-label="Auto-scroll">▶</button><span id="sVal">1</span><button id="sSpd" aria-label="Ubah kecepatan">⇡</button></div>
+<div class="grp" title="Auto-scroll"><button id="sPlay" aria-label="Auto-scroll">▶</button><button id="sDn" aria-label="Scroll lebih lambat">−</button><span id="sVal">1</span><button id="sUp" aria-label="Scroll lebih cepat">+</button></div>
 <button id="bInst" aria-label="Tampilan untuk alat musik">Chord</button>
 <a id="link" target="_blank" rel="noopener" aria-label="Buka chord asli">↗</a>
 </div>
@@ -347,12 +347,13 @@ $('prev').onclick=()=>{go(L().pos-1);wake()};$('next').onclick=()=>{go(L().pos+1
 $('addFirst').onclick=()=>songForm(-1);
 $('bNotes').onclick=()=>{const off=$('app').classList.toggle('nonotes');$('bNotes').classList.toggle('on',!off);if(!off)fit()};
 const tr=d=>{const s=S();if(!s)return;s.tr=((s.tr||0)+d+18)%12-6;save();renderChord()};
-const setInst=v=>{inst=v;store.set('mdset:inst',v);$('bInst').textContent=v=='bass'?'Bass 123':'Chord';$('bInst').classList.toggle('bass',v=='bass');renderChord()};
+const setInst=v=>{inst=v;store.set('mdset:inst',v);$('bInst').textContent=v=='bass'?'123':'Chord';$('bInst').classList.toggle('bass',v=='bass');renderChord()};
 $('bInst').onclick=()=>{setInst(inst=='bass'?'chord':'bass');toast(inst=='bass'?'Mode bass: angka not bass di nada '+(S()?S().k:''):'Mode chord: gitar / keyboard')};
 $('tUp').onclick=()=>tr(1);$('tDn').onclick=()=>tr(-1);
 $('fUp').onclick=()=>setFs(fs+2);$('fDn').onclick=()=>setFs(fs-2);
 $('sPlay').onclick=()=>{playing?stop():play();wake()};
-$('sSpd').onclick=()=>{spd=spd>=5?1:spd+1;$('sVal').textContent=spd;store.set('mdset:spd',spd)};
+const setSpd=v=>{spd=Math.min(10,Math.max(1,v));$('sVal').textContent=spd;store.set('mdset:spd',spd)};
+$('sUp').onclick=()=>setSpd(spd+1);$('sDn').onclick=()=>setSpd(spd-1);
 $('pSave').onclick=()=>{const s=S(),v=$('pIn').value.replace(/\s+$/,'');if(s&&v){s.c=v;save()}renderChord()};
 $('pCancel').onclick=()=>{if(S()&&S().c)renderChord()};
 $('cEdit').onclick=()=>{$('pIn').value=S().c;$('chord').innerHTML='';$('paste').classList.add('show');$('cEdit').style.display='none';stop()};

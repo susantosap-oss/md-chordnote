@@ -1,6 +1,6 @@
 // Setlist MD - service worker: app tetap jalan tanpa internet.
 // Naikkan VERSI setiap kali file app diubah, supaya HP mengambil versi baru.
-const VERSI = 'mdcn-v2.1.0';
+const VERSI = 'mdcn-v2.1.1';
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
