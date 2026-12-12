@@ -148,6 +148,42 @@ label textarea.mono{font:15px/1.45 "JetBrains Mono",monospace;white-space:pre;mi
 #toast{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:20px;font-size:14px;display:none;z-index:10}
 </style>
 <div id="ov" role="dialog" aria-labelledby="ovT"><div id="ovHead"><button id="ovBack" aria-label="Kembali">‹</button><h2 id="ovT"></h2></div><div id="ovBody"></div></div>
+<style>
+#yt{position:absolute;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:6}
+#yt.show{display:flex}
+#ytHead{display:flex;align-items:center;gap:8px;padding:6px 8px;border-bottom:1px solid var(--line);flex:none}
+#ytHead h2{margin:0;font-size:16px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ytHead a{font-size:13px;color:var(--dim);text-decoration:none;padding:8px}
+#ytMain{flex:1;min-height:0;display:flex;flex-direction:column}
+#ytVid{flex:none;background:#000;aspect-ratio:16/9;width:100%;max-height:45dvh;position:relative}
+#ytVid>div,#ytVid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#ytMsg{position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;color:#bbb;font-size:14px}
+#ytNow{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 10px;border-bottom:1px solid var(--line);font-size:13px;color:var(--dim);flex:none}
+#ytNow b{font-family:"JetBrains Mono",monospace;color:var(--ink);font-size:16px}
+#ytNow button{min-height:34px;font-size:13px}
+#secs{flex:1;min-height:0;overflow-y:auto;padding:8px 10px 24px;display:flex;flex-direction:column;gap:8px}
+.sc{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px}
+.sc.act{border-color:var(--acc)}
+.sc .r{display:flex;align-items:center;gap:6px}
+.sc .nm{flex:1;font-weight:700;font-size:16px;background:none;border:0;border-bottom:1px dashed var(--line);border-radius:0;padding:4px 0;color:var(--ink)}
+.sc .tm{display:flex;align-items:center;gap:4px;flex:1}
+.sc .tm span{font-size:12px;color:var(--dim)}
+.sc .tm input{width:4.6em;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px;font:15px "JetBrains Mono",monospace;text-align:center}
+.sc button{min-height:36px;min-width:36px;padding:0 8px;font-size:13px}
+.sc .lp.on{background:var(--chd);border-color:var(--chd);color:#111}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:34px;border-radius:17px;font-size:13px;padding:0 12px}
+#secs .sec{margin:4px 2px 0}
+@media (orientation:landscape) and (min-aspect-ratio:4/3){#ytMain{flex-direction:row}#ytL{width:55%;display:flex;flex-direction:column}#ytVid{max-height:none}#secs{flex:1}}
+</style>
+<div id="yt" role="dialog" aria-labelledby="ytT">
+<div id="ytHead"><button id="ytBack" aria-label="Tutup">‹</button><h2 id="ytT">YouTube</h2><a id="ytExt" target="_blank" rel="noopener">Buka di YouTube ↗</a></div>
+<div id="ytMain">
+<div id="ytL"><div id="ytVid"><div id="ytP"></div><div id="ytMsg">Memuat video…</div></div>
+<div id="ytNow"><span>Posisi <b id="ytCur">0:00</b></span><span class="row"><button id="ytB5" aria-label="Mundur 5 detik">−5s</button><button id="ytF5" aria-label="Maju 5 detik">+5s</button><button id="ytStop" aria-label="Stop">■</button></span></div></div>
+<div id="secs"></div>
+</div>
+</div>
 <div id="dlg" role="alertdialog"><div><p id="dlgT"></p><div class="row"><button id="dlgY" class="pri">Ya</button><button id="dlgN">Batal</button></div></div></div>
 <div id="toast" role="status"></div>
 </div>
@@ -253,8 +289,9 @@ function renderLinks(edit){
   $('ytIn').focus();$('ytX').onclick=()=>renderLinks();
   $('ytS').onclick=()=>{const v=$('ytIn').value.trim();if(v&&!isUrl(v)){toast('Link harus diawali https://');return}s.y=v;save();renderLinks();toast(v?'Link YouTube tersimpan':'Link YouTube dihapus')};return}
  el.innerHTML=(isUrl(s.u)?'<a href="'+esc(s.u)+'" target="_blank" rel="noopener">Chord asli ↗</a>':'')
-  +(isUrl(s.y)?'<a class="yt" href="'+esc(s.y)+'" target="_blank" rel="noopener">YouTube</a><button class="add" id="ytE" aria-label="Ubah link YouTube">Ubah</button>':'<button class="add" id="ytE">+ Link YouTube</button>');
+  +(isUrl(s.y)?'<a class="yt" id="ytOpen" href="'+esc(s.y)+'">YouTube'+((s.ys||[]).length?' · '+s.ys.length+' bagian':'')+'</a><button class="add" id="ytE" aria-label="Ubah link YouTube">Ubah</button>':'<button class="add" id="ytE">+ Link YouTube</button>');
  $('ytE').onclick=()=>renderLinks(true);
+ if($('ytOpen'))$('ytOpen').onclick=e=>{e.preventDefault();ytOpen()};
 }
 function render(){
  const l=L(),n=l.songs.length;
@@ -358,7 +395,7 @@ function imp(){
  $('iGo').onclick=doImp;
 }
 function clean(x){
- return {id:uid(),name:String(x.name||'Setlist').slice(0,80),pos:0,songs:(Array.isArray(x.songs)?x.songs:[]).map(s=>({id:uid(),t:String(s.t||'Tanpa judul'),k:NOTES.includes(s.k)?s.k:(IDX[s.k]!=null?NOTES[IDX[s.k]]:'C'),u:/^https?:\/\//.test(s.u||'')?String(s.u):'',y:/^https?:\/\//.test(s.y||'')?String(s.y):'',n:String(s.n||''),c:String(s.c||''),tr:Number.isInteger(s.tr)?Math.max(-6,Math.min(6,s.tr)):0}))};
+ return {id:uid(),name:String(x.name||'Setlist').slice(0,80),pos:0,songs:(Array.isArray(x.songs)?x.songs:[]).map(s=>({id:uid(),t:String(s.t||'Tanpa judul'),k:NOTES.includes(s.k)?s.k:(IDX[s.k]!=null?NOTES[IDX[s.k]]:'C'),u:/^https?:\/\//.test(s.u||'')?String(s.u):'',y:/^https?:\/\//.test(s.y||'')?String(s.y):'',n:String(s.n||''),c:String(s.c||''),tr:Number.isInteger(s.tr)?Math.max(-6,Math.min(6,s.tr)):0,ys:(Array.isArray(s.ys)?s.ys:[]).slice(0,60).map(x=>({id:uid(),nm:String(x.nm||'Bagian').slice(0,40),a:+x.a||0,b:+x.b||0}))}))};
 }
 function doImp(){
  let o;try{o=JSON.parse($('iT').value)}catch(e){toast('Format tidak dikenali');return}
@@ -368,6 +405,89 @@ function doImp(){
  add.forEach(x=>{if(D.lists.some(y=>y.name==x.name))x.name+=' (import)'});
  D.lists.push(...add);D.cur=add[0].id;save();render();menu();toast(add.length+' setlist di-import');
 }
+
+/* ---------- YouTube + bagian lagu ---------- */
+const STD=['Intro','Verse','Pre-Chorus','Chorus','Chorus 2','To Chorus','Back to Verse','Interlude','Bridge','Modulasi','Tag','Vamp','Ending'];
+const ytId=u=>{const m=String(u||'').match(/(?:youtu\.be\/|[?&]v=|\/(?:embed|shorts|live)\/)([\w-]{11})/);return m?m[1]:''};
+const fmt=t=>{t=Math.max(0,Math.round(+t||0));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+const prs=v=>{v=String(v).trim().replace(/[.,]/g,':');if(!v)return 0;const p=v.split(':').map(Number);if(p.some(isNaN))return null;return p.length>1?p[0]*60+p[1]:p[0]};
+let yp=null,ypReady=false,ytTick=null,seg=null,ytApi=null;
+function loadApi(){
+ if(ytApi)return ytApi;
+ ytApi=new Promise((ok,no)=>{
+  if(window.YT&&YT.Player)return ok();
+  window.onYouTubeIframeAPIReady=ok;
+  const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';sc.onerror=()=>{ytApi=null;no()};document.head.appendChild(sc);
+  setTimeout(()=>{if(!(window.YT&&YT.Player)){ytApi=null;no()}},9000);
+ });return ytApi;
+}
+const now=()=>ypReady?yp.getCurrentTime():0;
+function ytOpen(){
+ const s=S();if(!s)return;stop();
+ const id=ytId(s.y);s.ys=s.ys||[];
+ $('ytT').textContent=s.t;$('ytExt').href=s.y;$('yt').classList.add('show');
+ $('ytMsg').style.display='flex';$('ytMsg').textContent=id?'Memuat video…':'Link ini bukan link video YouTube. Bagian lagu tetap bisa diisi manual.';
+ renderSecs();
+ if(!id)return;
+ loadApi().then(()=>{
+  if(yp){try{yp.destroy()}catch(e){}}
+  $('ytP').replaceWith(Object.assign(document.createElement('div'),{id:'ytP'}));
+  ypReady=false;
+  setTimeout(()=>{if(!ypReady&&$('yt').classList.contains('show'))$('ytMsg').textContent='Video lambat dimuat. Cek internet, atau pakai "Buka di YouTube ↗".'},12000);
+  yp=new YT.Player('ytP',{videoId:id,playerVars:{playsinline:1,rel:0,modestbranding:1},events:{
+   onReady:()=>{ypReady=true;$('ytMsg').style.display='none'},
+   onError:()=>{$('ytMsg').style.display='flex';$('ytMsg').textContent='Video tidak bisa diputar di dalam app. Pakai "Buka di YouTube ↗", lalu isi waktu secara manual.'}}});
+ }).catch(()=>{$('ytMsg').textContent='Video tidak bisa dimuat di sini (perlu internet, dan hanya jalan di versi app). Waktu bagian tetap bisa diisi manual.'});
+ clearInterval(ytTick);
+ ytTick=setInterval(()=>{if(!ypReady)return;const t=now();$('ytCur').textContent=fmt(t);
+  if(seg&&t>=seg.b-0.15){if(seg.loop)yp.seekTo(seg.a,true);else{yp.pauseVideo();seg=null;markAct()}}},200);
+}
+function ytClose(){$('yt').classList.remove('show');clearInterval(ytTick);seg=null;if(yp){try{yp.destroy()}catch(e){}yp=null;ypReady=false}render()}
+function markAct(){document.querySelectorAll('.sc').forEach(e=>e.classList.toggle('act',!!seg&&seg.id==e.dataset.id))}
+function renderSecs(){
+ const s=S(),L2=s.ys.slice().sort((x,y)=>x.a-y.a);
+ $('secs').innerHTML=(L2.length?L2.map(x=>'<div class="sc" data-id="'+esc(x.id)+'">'
+   +'<div class="r"><input class="nm" value="'+esc(x.nm)+'" aria-label="Nama bagian"><button class="pl" aria-label="Putar bagian ini">▶</button><button class="lp'+(seg&&seg.id==x.id&&seg.loop?' on':'')+'" aria-label="Ulang bagian ini">⟳</button><button class="rm del" aria-label="Hapus bagian">✕</button></div>'
+   +'<div class="r"><div class="tm"><span>Mulai</span><input class="ta" inputmode="decimal" value="'+fmt(x.a)+'" aria-label="Waktu mulai"><button class="sa">Set</button></div>'
+   +'<div class="tm"><span>Selesai</span><input class="tb" inputmode="decimal" value="'+fmt(x.b)+'" aria-label="Waktu selesai"><button class="sb">Set</button></div></div></div>').join('')
+  :'<p class="hint">Belum ada bagian. Putar videonya, lalu tap nama bagian di bawah saat bagian itu dimulai. Waktu mulai otomatis terisi dari posisi video.</p>')
+  +'<p class="sec">Tambah bagian (mulai dari posisi video sekarang)</p><div class="chips">'+STD.map(n=>'<button data-n="'+esc(n)+'">+ '+esc(n)+'</button>').join('')+'<button data-n="">+ Bagian lain…</button></div>';
+ markAct();
+}
+function secOf(el){const c=el.closest('.sc');return c&&S().ys.find(x=>x.id==c.dataset.id)}
+$('secs').addEventListener('click',e=>{
+ const s=S(),b=e.target.closest('button');if(!b)return;
+ if(b.dataset.n!=null){
+  let n=b.dataset.n;if(!n){n=prompt2();return}
+  addSec(n);return}
+ const x=secOf(b);if(!x)return;
+ if(b.classList.contains('sa')){x.a=now();if(x.b<x.a)x.b=x.a;save();renderSecs();toast('Mulai '+fmt(x.a))}
+ else if(b.classList.contains('sb')){x.b=now();if(x.b<x.a)x.a=x.b;save();renderSecs();toast('Selesai '+fmt(x.b))}
+ else if(b.classList.contains('pl')||b.classList.contains('lp')){
+  if(!ypReady){toast('Video belum siap');return}
+  if(x.b<=x.a){toast('Isi waktu selesai dulu');return}
+  const loop=b.classList.contains('lp')?!(seg&&seg.id==x.id&&seg.loop):false;
+  seg={id:x.id,a:x.a,b:x.b,loop};yp.seekTo(x.a,true);yp.playVideo();renderSecs()}
+ else if(b.classList.contains('rm'))ask('Hapus bagian "'+x.nm+'"?',()=>{s.ys=s.ys.filter(y=>y!==x);if(seg&&seg.id==x.id)seg=null;save();renderSecs()});
+});
+$('secs').addEventListener('change',e=>{
+ const x=secOf(e.target);if(!x)return;
+ if(e.target.classList.contains('nm')){x.nm=e.target.value.trim()||x.nm;save();return}
+ const v=prs(e.target.value);if(v==null){toast('Format waktu: 1:25');renderSecs();return}
+ if(e.target.classList.contains('ta'))x.a=v;else x.b=v;
+ if(x.b<x.a)x.b=x.a;save();renderSecs();
+});
+function addSec(n){const s=S(),t=Math.floor(now());const x={id:uid(),nm:n,a:t,b:t};s.ys.push(x);save();renderSecs();toast(n+' ditambah di '+fmt(t)+'. Tap "Set" Selesai saat bagian ini berakhir.')}
+function prompt2(){
+ $('dlgT').innerHTML='Nama bagian<br><input id="dlgIn" style="width:100%;margin-top:8px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:16px;color:var(--ink)" placeholder="mis. Solo Gitar">';
+ $('dlg').classList.add('show');setTimeout(()=>$('dlgIn').focus(),50);
+ $('dlgY').onclick=()=>{const v=$('dlgIn').value.trim();$('dlg').classList.remove('show');if(v)addSec(v)};
+ $('dlgN').onclick=()=>$('dlg').classList.remove('show');
+}
+$('ytBack').onclick=ytClose;
+$('ytB5').onclick=()=>{if(ypReady)yp.seekTo(Math.max(0,now()-5),true)};
+$('ytF5').onclick=()=>{if(ypReady)yp.seekTo(now()+5,true)};
+$('ytStop').onclick=()=>{if(ypReady)yp.pauseVideo();seg=null;renderSecs()};
 
 /* ---------- event ---------- */
 $('pick').onclick=()=>{menu();wake()};
@@ -387,7 +507,7 @@ $('pSave').onclick=()=>{const s=S(),v=$('pIn').value.replace(/\s+$/,'');if(s&&v)
 $('pCancel').onclick=()=>{if(S()&&S().c)renderChord()};
 $('cEdit').onclick=()=>{$('pIn').value=S().c;$('chord').innerHTML='';$('paste').classList.add('show');$('cEdit').style.display='none';stop()};
 $('sheet').addEventListener('touchstart',()=>playing&&stop(),{passive:true});
-document.addEventListener('keydown',e=>{if(/TEXTAREA|INPUT|SELECT/.test(e.target.tagName)||$('ov').classList.contains('show'))return;if(e.key=='ArrowRight'||e.key=='PageDown')go(L().pos+1);if(e.key=='ArrowLeft'||e.key=='PageUp')go(L().pos-1);if(e.key==' '){e.preventDefault();playing?stop():play()}});
+document.addEventListener('keydown',e=>{if(/TEXTAREA|INPUT|SELECT/.test(e.target.tagName)||$('ov').classList.contains('show')||$('yt').classList.contains('show'))return;if(e.key=='ArrowRight'||e.key=='PageDown')go(L().pos+1);if(e.key=='ArrowLeft'||e.key=='PageUp')go(L().pos-1);if(e.key==' '){e.preventDefault();playing?stop():play()}});
 /* layar tetap menyala selama app terbuka */
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible')wake()});
 document.addEventListener('pointerdown',()=>{if(!lock)wake()},{passive:true});
