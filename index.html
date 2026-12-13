@@ -315,7 +315,7 @@ function detectKey(txt){
 /* simpan chord baru: chord otomatis di-transpose ke nada lagu */
 function setChart(s,txt,target){
  target=target||K(s);s.c=txt;
- const kb=detectKey(txt);if(kb)s.k=kb;
+ const kb=detectKey(txt);if(kb)s.k=kb;s.kd=1;
  s.tr=s.c?off(target,s.k):0;if(!s.c)s.k=target;
 }
 function keyPick(){
@@ -430,7 +430,7 @@ function imp(){
  $('iGo').onclick=doImp;
 }
 function clean(x){
- return {id:uid(),name:String(x.name||'Setlist').slice(0,80),pos:0,songs:(Array.isArray(x.songs)?x.songs:[]).map(s=>({id:uid(),t:String(s.t||'Tanpa judul'),k:NOTES.includes(s.k)?s.k:(IDX[s.k]!=null?NOTES[IDX[s.k]]:'C'),u:/^https?:\/\//.test(s.u||'')?String(s.u):'',y:/^https?:\/\//.test(s.y||'')?String(s.y):'',n:String(s.n||''),c:String(s.c||''),tr:Number.isInteger(s.tr)?Math.max(-6,Math.min(6,s.tr)):0,ys:(Array.isArray(s.ys)?s.ys:[]).slice(0,60).map(x=>({id:uid(),nm:String(x.nm||'Bagian').slice(0,40),a:+x.a||0,b:+x.b||0}))}))};
+ return {id:uid(),name:String(x.name||'Setlist').slice(0,80),pos:0,songs:(Array.isArray(x.songs)?x.songs:[]).map(s=>({id:uid(),t:String(s.t||'Tanpa judul'),k:NOTES.includes(s.k)?s.k:(IDX[s.k]!=null?NOTES[IDX[s.k]]:'C'),u:/^https?:\/\//.test(s.u||'')?String(s.u):'',y:/^https?:\/\//.test(s.y||'')?String(s.y):'',n:String(s.n||''),c:String(s.c||''),tr:Number.isInteger(s.tr)?Math.max(-6,Math.min(6,s.tr)):0,kd:s.kd?1:0,ys:(Array.isArray(s.ys)?s.ys:[]).slice(0,60).map(x=>({id:uid(),nm:String(x.nm||'Bagian').slice(0,40),a:+x.a||0,b:+x.b||0}))}))};
 }
 function doImp(){
  let o;try{o=JSON.parse($('iT').value)}catch(e){toast('Format tidak dikenali');return}
@@ -551,6 +551,8 @@ wake();
 const ro=new ResizeObserver(()=>fit());ro.observe($('top'));
 const ro2=new ResizeObserver(()=>fitChord());ro2.observe($('sheet'));
 document.fonts&&document.fonts.ready.then(()=>{fit();fitChord()});
+/* data lama: baca nada asli chord yang sudah ditempel, tampilkan di nada lagu */
+for(const l of D.lists)for(const s of l.songs){if(s.c&&!s.kd){const t=K(s);setChart(s,s.c,t)}}
 $('sVal').textContent=spd;setFs(fs);save();render();setInst(inst);
 /* PWA: aktif bila di-hosting sendiri (Vercel/GitHub Pages) */
 try{if('serviceWorker' in navigator&&(location.protocol=='https:'||location.hostname=='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
