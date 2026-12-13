@@ -242,10 +242,14 @@ const dg=(n,k)=>DN[((IDX[n]??0)-(IDX[k]??0)+12)%12];
 function trLine(line,d,k,bass){
  const toks=line.trim().split(/\s+/).filter(x=>x&&!/^[|.\-–:x\d()]+$/.test(x));
  if(!toks.length||toks.filter(x=>CH.test(x)).length/toks.length<0.6)return null;
- return esc(line).replace(/\S+/g,w=>{const m=w.match(CH);if(!m)return w;
-  const r=d?shift(m[1],d):m[1],b=m[3]?(d?shift(m[3],d):m[3]):'';
-  const t=bass?dg(b||r,k).padEnd(w.length):r+m[2]+(b?'/'+b:'');
-  return '<span class="c">'+t+'</span>'});
+ let out='',len=0;const re=/\S+/g;let mt;
+ while((mt=re.exec(line))){
+  const w=mt[0],m=w.match(CH);let t=w,c=false;
+  if(m){const r=d?shift(m[1],d):m[1],b=m[3]?(d?shift(m[3],d):m[3]):'';t=bass?dg(b||r,k):r+m[2]+(b?'/'+b:'');c=true}
+  const pad=len?Math.max(1,mt.index-len):mt.index; // chord tetap di kolom aslinya
+  out+=' '.repeat(pad)+(c?'<span class="c">'+esc(t)+'</span>':esc(t));len+=pad+t.length;
+ }
+ return out;
 }
 const K=s=>shift(s.k,s.tr||0);
 const degName=(k,c)=>NOTES[((IDX[k]??0)+DEG[c-1])%12]+(MIN[c-1]?'m':'');
@@ -298,15 +302,30 @@ function renderLinks(edit){
  $('ytE').onclick=()=>renderLinks(true);
  if($('ytOpen'))$('ytOpen').onclick=e=>{e.preventDefault();ytOpen()};
 }
-function showKey(s){$('key').innerHTML=esc(K(s))+(s.tr?'<small>dasar '+esc(s.k)+'</small>':'')}
+function showKey(s){$('key').textContent=K(s)}
+const off=(to,from)=>((IDX[to]-IDX[from])+18)%12-6;
+/* nada asli chord yang ditempel: dari chord pertama (minor -> relatif mayor) */
+function detectKey(txt){
+ for(const l of String(txt||'').split('\n')){
+  if(trLine(l,0,'C',false)==null)continue;
+  for(const w of l.trim().split(/\s+/)){const m=w.match(CH);if(m){const mi=/^m(?!aj)/.test(m[2]);return NOTES[((IDX[m[1]]??0)+(mi?3:0))%12]}}
+ }
+ return '';
+}
+/* simpan chord baru: chord otomatis di-transpose ke nada lagu */
+function setChart(s,txt,target){
+ target=target||K(s);s.c=txt;
+ const kb=detectKey(txt);if(kb)s.k=kb;
+ s.tr=s.c?off(target,s.k):0;if(!s.c)s.k=target;
+}
 function keyPick(){
  const s=S();if(!s)return;stop();
  const g=(id,sel)=>'<div class="kg" id="'+id+'">'+NOTES.map(k=>'<button data-k="'+k+'"'+(k==sel?' class="pri"':'')+'>'+k+'</button>').join('')+'</div>';
  openOv('Nada · '+s.t,
-  '<p class="sec">Nada main (transpose)</p><p class="hint">Chord, angka bass dan progresi ikut pindah ke nada ini.</p>'+g('kMain',K(s))
-  +'<p class="sec">Nada dasar chord yang ditempel</p><p class="hint">Ganti ini kalau nada asli chord yang ditempel salah tercatat. Chord tidak di-transpose.</p>'+g('kBase',s.k));
- $('kMain').onclick=e=>{const b=e.target.closest('button');if(!b)return;s.tr=((IDX[b.dataset.k]-IDX[s.k])+18)%12-6;save();closeOv();render();toast('Nada main '+K(s))};
- $('kBase').onclick=e=>{const b=e.target.closest('button');if(!b)return;s.k=b.dataset.k;s.tr=0;save();closeOv();render();toast('Nada dasar '+s.k)};
+  '<p class="hint">Pilih nada lagu. Chord, angka bass dan progresi catatan ikut pindah ke nada ini.</p>'+g('kMain',K(s))
+  +(s.c?'<details style="margin-top:14px"><summary class="sec" style="cursor:pointer">Chord yang ditempel aslinya di nada '+esc(s.k)+' (betulkan bila salah)</summary><p class="hint">Pilih nada asli teks chord yang ditempel. Nada lagu tetap '+esc(K(s))+'.</p>'+g('kBase',s.k)+'</details>':''));
+ $('kMain').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(s.c)s.tr=off(b.dataset.k,s.k);else{s.k=b.dataset.k;s.tr=0}save();closeOv();render();toast('Nada '+K(s))};
+ if($('kBase'))$('kBase').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=K(s);s.k=b.dataset.k;s.tr=off(t,s.k);save();closeOv();render();toast('Nada asli chord: '+s.k)};
 }
 function render(){
  const l=L(),n=l.songs.length;
@@ -350,7 +369,7 @@ function songForm(i,ret){
  const l=L(),s=i>=0?l.songs[i]:{t:'',k:'C',u:'',y:'',n:'',c:'',tr:0};ret=ret||closeOv;
  openOv(i>=0?'Edit lagu':'Lagu baru',
   '<label>Judul<input id="fT" value="'+esc(s.t)+'" autocomplete="off"></label>'
-  +'<label>Nada dasar (nada chord yang ditempel)<select id="fK">'+NOTES.map(k=>'<option'+(k==s.k?' selected':'')+'>'+k+'</option>').join('')+'</select></label>'
+  +'<label>Nada lagu<select id="fK">'+NOTES.map(k=>'<option'+(k==K(s)?' selected':'')+'>'+k+'</option>').join('')+'</select></label>'
   +'<label>Link chord<input id="fU" type="url" value="'+esc(s.u)+'" placeholder="https://…" autocomplete="off"></label>'
   +'<label>Link YouTube<input id="fY" type="url" value="'+esc(s.y)+'" placeholder="https://youtu.be/…" autocomplete="off"></label>'
   +'<label>Catatan MD<textarea id="fN" placeholder="Intro: open chord\nInterlude: [|1...|5...|6...|4...|]">'+esc(s.n)+'</textarea></label>'
@@ -361,8 +380,9 @@ function songForm(i,ret){
  $('fX').onclick=ret;
  $('fS').onclick=()=>{
   const t=$('fT').value.trim();if(!t){toast('Judul belum diisi');$('fT').focus();return}
-  const o={...s,t,k:$('fK').value,u:$('fU').value.trim(),y:$('fY').value.trim(),n:$('fN').value.replace(/\s+$/,''),c:$('fC').value.replace(/\s+$/,'')};
-  if(i>=0)l.songs[i]=o;else{o.id=uid();o.tr=0;l.songs.push(o);l.pos=l.songs.length-1}
+  const o={...s,t,u:$('fU').value.trim(),y:$('fY').value.trim(),n:$('fN').value.replace(/\s+$/,'')},nc=$('fC').value.replace(/\s+$/,''),tg=$('fK').value;
+  if(nc!==(s.c||''))setChart(o,nc,tg);else if(o.c)o.tr=off(tg,o.k);else{o.k=tg;o.tr=0}
+  if(i>=0)l.songs[i]=o;else{o.id=uid();l.songs.push(o);l.pos=l.songs.length-1}
   save();closeOv();render();toast('Tersimpan')};
  if(i>=0){
   const mv=d=>{const a=l.songs,[x]=a.splice(i,1);a.splice(i+d,0,x);l.pos=i+d;save();render();songForm(i+d,ret);toast('Urutan diubah')};
@@ -519,7 +539,7 @@ $('fUp').onclick=()=>setFs(fs+2);$('fDn').onclick=()=>setFs(fs-2);
 $('sPlay').onclick=()=>{playing?stop():play();wake()};
 const setSpd=v=>{spd=Math.min(10,Math.max(1,v));$('sVal').textContent=spd;store.set('mdset:spd',spd)};
 $('sUp').onclick=()=>setSpd(spd+1);$('sDn').onclick=()=>setSpd(spd-1);
-$('pSave').onclick=()=>{const s=S(),v=$('pIn').value.replace(/\s+$/,'');if(s&&v){s.c=v;save()}renderChord()};
+$('pSave').onclick=()=>{const s=S(),v=$('pIn').value.replace(/\s+$/,'');if(s&&v){const t=K(s);setChart(s,v,t);save();if(s.tr)toast('Chord asli '+s.k+' otomatis dipindah ke '+t)}render()};
 $('pCancel').onclick=()=>{if(S()&&S().c)renderChord()};
 $('cEdit').onclick=()=>{$('pIn').value=S().c;$('chord').innerHTML='';$('paste').classList.add('show');$('cEdit').style.display='none';stop()};
 $('sheet').addEventListener('touchstart',()=>playing&&stop(),{passive:true});
