@@ -1,6 +1,6 @@
 {
-  "name": "Setlist MD",
-  "short_name": "Setlist MD",
+  "name": "SongNote",
+  "short_name": "SongNote",
   "description": "Setlist, catatan MD dan chord dalam satu layar untuk music director.",
   "lang": "id",
   "start_url": "./",
