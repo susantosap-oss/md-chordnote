@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SongNote – Setlist, catatan MD &amp; chord dalam satu layar HP</title>
+<meta name="description" content="SongNote: aplikasi gratis untuk music director dan pemusik pelayanan. Setlist, catatan MD, chord, transpose, auto-scroll dan loop YouTube per bagian. Bisa offline, tanpa Play Store.">
+<meta name="theme-color" content="#111214">
+<link rel="icon" href="icon-192.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SongNote – Setlist, catatan MD & chord dalam satu layar HP">
+<meta property="og:description" content="Gratis, offline, transpose sekali tap, loop YouTube per bagian. Setlist tersimpan di HP sendiri.">
+<meta property="og:image" content="https://susantosap-oss.github.io/md-chordnote/og-image.png">
+<meta property="og:url" content="https://susantosap-oss.github.io/md-chordnote/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#111214;--pan:#1c1d21;--line:#2e3036;--ink:#f2f1ee;--dim:#9a9ca3;--acc:#ff5a4e;--chd:#ffd166;--ok:#4cc38a}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Hanken Grotesk",system-ui,sans-serif}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 24px;border-radius:12px;font-weight:800;font-size:17px;text-decoration:none;border:2px solid var(--line);background:var(--pan);cursor:pointer;color:var(--ink)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn:focus-visible,button:focus-visible{outline:3px solid var(--chd);outline-offset:3px}
+.mono{font-family:"JetBrains Mono",monospace}
+
+/* nav */
+nav{position:sticky;top:0;z-index:5;background:rgba(17,18,20,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:14px;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:22px;text-decoration:none;letter-spacing:-.02em}
+.logo img{width:36px;height:36px;border-radius:9px}
+nav .sp{flex:1}
+.lang{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.lang button{background:none;border:0;color:var(--dim);font:700 13px "Hanken Grotesk";padding:8px 11px;cursor:pointer}
+.lang button.on{background:var(--line);color:var(--ink)}
+nav .btn{min-height:40px;padding:0 16px;font-size:15px}
+@media (max-width:520px){nav .btn{display:none}}
+
+/* hero */
+.hero{background:radial-gradient(800px 600px at 85% 10%,rgba(255,90,78,.22),transparent 70%),radial-gradient(700px 500px at 0% 100%,rgba(255,209,102,.08),transparent 70%)}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding-top:70px;padding-bottom:80px}
+@media (max-width:860px){.hero .wrap{grid-template-columns:1fr;padding-top:44px}}
+h1{font-size:clamp(40px,6vw,68px);line-height:1.02;font-weight:900;letter-spacing:-.035em;margin:0}
+h1 em,h2 em{font-style:normal;color:var(--acc)}
+h1 span,h2 span{color:var(--chd)}
+.lead{font-size:clamp(18px,2.2vw,21px);color:var(--dim);margin:22px 0 0;max-width:34em}
+.lead b{color:var(--ink)}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.pills i{font-style:normal;font-size:14px;font-weight:700;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:5px 13px}
+
+/* phone mockup */
+.phone{width:min(360px,88vw);margin:0 auto;border-radius:46px;background:#000;padding:12px;box-shadow:0 40px 100px rgba(0,0,0,.6),0 0 0 2px #2a2b30}
+.scr{border-radius:36px;overflow:hidden;background:var(--bg)}
+.top{background:var(--pan);border-bottom:3px solid var(--acc);padding:16px 18px 18px}
+.ttl{display:flex;align-items:center;gap:10px}
+.ttl .nm{flex:1;font-weight:800;font-size:21px;line-height:1.15}
+.ttl small{display:block;font-size:12px;color:var(--dim);font-weight:600}
+.key{background:var(--acc);color:#fff;font-weight:800;border-radius:9px;padding:3px 12px;font-size:20px}
+.notes{list-style:none;margin:10px 0 0;padding:0;font-weight:600;font-size:15px;line-height:1.3}
+.notes li{padding:6px 0}.notes li+li{border-top:1px dashed var(--line)}
+.pn{color:var(--chd)}
+.prog{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.bar{border:1px solid var(--line);border-radius:6px;padding:1px 8px;font:700 13px/1.25 "JetBrains Mono",monospace;background:var(--bg)}
+.bar i{display:block;font-style:normal;color:var(--dim);font-size:10px}
+.bar b{color:var(--chd)}
+.tools{display:flex;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.tools span{border:1px solid var(--line);border-radius:8px;padding:3px 9px;font-size:13px;font-weight:700;color:var(--dim)}
+.tools span.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.phone pre{margin:0;padding:16px 18px 22px;font:500 15px/1.5 "JetBrains Mono",monospace;white-space:pre;overflow:hidden}
+pre .c{color:var(--chd);font-weight:700}
+
+/* sections */
+section.s{padding:90px 0;border-top:1px solid var(--line)}
+.kick{font:700 13px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin:0 0 12px}
+h2{font-size:clamp(32px,4.4vw,50px);line-height:1.05;font-weight:900;letter-spacing:-.03em;margin:0;max-width:16em}
+.sub{color:var(--dim);font-size:19px;margin:16px 0 0;max-width:38em}
+.sub b{color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:44px}
+@media (max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:20px;padding:26px;display:flex;gap:18px}
+.ic{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:26px;font-weight:900;background:rgba(255,90,78,.15);color:var(--acc)}
+.ic.y{background:rgba(255,209,102,.14);color:var(--chd)}
+.ic.g{background:rgba(76,195,138,.15);color:var(--ok)}
+.card h3{margin:0;font-size:21px;line-height:1.2}
+.card p{margin:8px 0 0;color:var(--dim)}
+.card p b{color:var(--chd);font-family:"JetBrains Mono",monospace}
+
+/* youtube */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+@media (max-width:860px){.two{grid-template-columns:1fr}}
+.vid{border-radius:20px;overflow:hidden;border:1px solid var(--line);background:var(--pan)}
+.vscr{aspect-ratio:16/8;background:linear-gradient(135deg,#2a1f22,#121316 60%);display:grid;place-items:center}
+.vscr .pl{width:84px;height:58px;border-radius:16px;background:#ff0033;display:grid;place-items:center}
+.vscr .pl::before{content:"";border-style:solid;border-width:14px 0 14px 24px;border-color:transparent transparent transparent #fff;margin-left:5px}
+.tl{position:relative;height:7px;background:#3a3b42}
+.tl .seg{position:absolute;top:0;height:7px;left:41%;width:19%;background:var(--chd)}
+.tl .ph2{position:absolute;top:-6px;left:52%;width:19px;height:19px;border-radius:50%;background:#ff0033;border:3px solid #fff}
+.now{display:flex;justify-content:space-between;padding:12px 18px;font-size:15px;color:var(--dim)}
+.now b{font-family:"JetBrains Mono",monospace;color:var(--ink)}
+.secs{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.sec2{display:flex;align-items:center;gap:12px;background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.sec2.act{border-color:var(--chd);box-shadow:0 0 0 4px rgba(255,209,102,.1)}
+.sec2 .nm{flex:1;font-weight:800;font-size:18px}
+.sec2 .tm{font:700 14px "JetBrains Mono",monospace;color:var(--dim)}
+.sec2 .b{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);display:grid;place-items:center;font-weight:900}
+.sec2 .b.on{background:var(--chd);border-color:var(--chd);color:#111}
+ul.chk{list-style:none;padding:0;margin:24px 0 0;display:flex;flex-direction:column;gap:12px}
+ul.chk li{padding-left:34px;position:relative}
+ul.chk li::before{content:"✓";position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:rgba(76,195,138,.18);color:var(--ok);display:grid;place-items:center;font-weight:900;font-size:14px}
+
+/* privacy */
+.phs{display:flex;gap:14px;justify-content:center;margin-top:44px;flex-wrap:wrap}
+.ph{width:170px;height:250px;border-radius:30px;background:var(--pan);border:2px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-weight:800;position:relative}
+.ph.me{border-color:var(--acc)}
+.ph .db{width:64px;height:64px;border-radius:16px;background:rgba(255,209,102,.14);color:var(--chd);display:grid;place-items:center;font:700 22px "JetBrains Mono",monospace}
+.ph small{color:var(--dim);font-weight:600}
+.ph .no{position:absolute;top:-14px;right:-12px;width:38px;height:38px;border-radius:50%;background:var(--ok);color:#0b0c0d;display:grid;place-items:center;font-weight:900}
+@media (max-width:560px){.phs{flex-wrap:nowrap;gap:10px}.ph{width:31%;height:170px;border-radius:22px;font-size:14px}.ph .db{width:46px;height:46px;font-size:16px}.ph small{font-size:12px}.ph .no{width:30px;height:30px;top:-10px;right:-8px}}
+.cloud{text-align:center;margin-top:28px;font-size:20px;font-weight:800;color:var(--dim)}
+.cloud s{color:var(--acc);text-decoration-thickness:3px}
+
+/* install */
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:44px}
+@media (max-width:760px){.steps{grid-template-columns:1fr}}
+.os{background:var(--pan);border:1px solid var(--line);border-radius:20px;padding:26px}
+.os h3{margin:0 0 14px;font-size:20px}
+.os ol{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:8px;color:var(--dim)}
+.os ol b{color:var(--ink)}
+.k{display:inline-block;border:1px solid var(--line);border-radius:7px;padding:0 8px;background:var(--bg);color:var(--ink);font-weight:800}
+
+/* support + footer */
+.sup{text-align:center}
+.sup h2,.sup .sub{margin-left:auto;margin-right:auto}
+.sup .cta{justify-content:center}
+.cup{font-size:56px}
+footer{border-top:1px solid var(--line);padding:34px 0;color:var(--dim);font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center}
+footer a{color:var(--dim)}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+ <a class="logo" href="#"><img src="icon-192.png" alt="">SongNote</a>
+ <span class="sp"></span>
+ <div class="lang" role="group" aria-label="Bahasa / Language"><button data-l="id" class="on">ID</button><button data-l="en">EN</button></div>
+ <a class="btn pri app" href="#" data-en="Open app">Buka app</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+ <div>
+  <h1 data-en="Setlists, MD notes &amp; <span>chords</span> <em>on one phone screen.</em>">Setlist, catatan MD &amp; <span>chord</span> <em>dalam satu layar HP.</em></h1>
+  <p class="lead" data-en="Built for music directors and worship musicians. <b>Free</b>, lightweight, and <b>works without internet</b>. Install it like an app, no Play Store needed.">Dibuat untuk music director &amp; pemusik pelayanan. <b>Gratis</b>, ringan, dan <b>bisa dipakai tanpa internet</b>. Install seperti aplikasi, tanpa Play Store.</p>
+  <div class="cta">
+   <a class="btn pri app" href="#" data-en="Open SongNote →">Buka SongNote →</a>
+   <a class="btn" href="#install" data-en="How to install">Cara install</a>
+  </div>
+  <div class="pills"><i data-en="Free">Gratis</i><i>Offline</i><i>Transpose</i><i>Auto-scroll</i><i>Loop YouTube</i><i>Android &amp; iPhone</i></div>
+ </div>
+ <div class="phone" aria-hidden="true"><div class="scr">
+  <div class="top">
+   <div class="ttl"><div class="nm"><small data-en="Sunday Service · 2/5">Ibadah Minggu · 2/5</small><span data-en="2. Song Title">2. Judul Lagu</span></div><span class="key">G</span></div>
+   <ul class="notes">
+    <li>Intro: open chord, keyboard + pad</li>
+    <li>Intro 1 bar <span class="pn">1 . 4 5</span><div class="prog"><span class="bar"><i>1 . 4 5</i><b>G</b> – <b>C</b> <b>D</b></span></div></li>
+    <li>Interlude <span class="pn">|1...|6...|4...|5...|</span><div class="prog"><span class="bar"><i>1...</i><b>G</b></span><span class="bar"><i>6...</i><b>Em</b></span><span class="bar"><i>4...</i><b>C</b></span><span class="bar"><i>5...</i><b>D</b></span></div></li>
+   </ul>
+  </div>
+  <div class="tools"><span class="on">MD</span><span>− 0 +</span><span>A− A+</span><span>▶ scroll</span></div>
+<pre>Intro: <span class="c">G</span>  <span class="c">C</span>  <span class="c">D</span>  <span class="c">G</span>
+
+     <span class="c">G</span>          <span class="c">C</span>
+<span data-en="First lyric line">Lirik baris pertama</span>
+      <span class="c">Em</span>        <span class="c">D</span>
+<span data-en="Second lyric line">Lirik baris kedua</span></pre>
+ </div></div>
+</div></header>
+
+<section class="s" id="fitur"><div class="wrap">
+ <p class="kick" data-en="Features">Fitur</p>
+ <h2 data-en="Made for the <span>stage</span>, not just rehearsal.">Dibuat untuk <span>panggung</span>, bukan cuma latihan.</h2>
+ <div class="grid">
+  <div class="card"><div class="ic">#</div><div><h3 data-en="Numbers become chords">Angka jadi chord otomatis</h3><p data-en="Write <b>[1 . 4 5]</b> in your MD notes and it shows <b>G – C D</b> in the song key.">Tulis <b>[1 . 4 5]</b> di catatan MD, langsung tampil <b>G – C D</b> sesuai nada lagu.</p></div></div>
+  <div class="card"><div class="ic y">♯♭</div><div><h3 data-en="One-tap transpose">Transpose sekali tap</h3><p data-en="Change the key and chords, progressions and bass numbers all move with it.">Ganti nada, chord, progresi &amp; angka bass ikut pindah semua.</p></div></div>
+  <div class="card"><div class="ic">▶</div><div><h3 data-en="Auto-scroll, screen stays on">Auto-scroll &amp; layar menyala</h3><p data-en="Keep your hands on your instrument. The screen won't sleep mid-song. Dark theme for the stage.">Tangan tetap di alat musik, layar tidak mati di tengah lagu. Tampilan gelap untuk panggung.</p></div></div>
+  <div class="card"><div class="ic g">✈</div><div><h3 data-en="Works offline">Jalan tanpa internet</h3><p data-en="Weak signal at church or the venue? Once installed, everything opens offline.">Sinyal di gereja/gedung lemah? Sekali di-install, semua bisa dibuka offline.</p></div></div>
+  <div class="card"><div class="ic y">123</div><div><h3 data-en="Bass mode">Mode bass</h3><p data-en="One tap turns chords into bass note numbers in the song key.">Sekali tap, chord berubah jadi angka not bass sesuai nada lagu.</p></div></div>
+  <div class="card"><div class="ic g">⇄</div><div><h3 data-en="Share via WhatsApp">Bagikan lewat WhatsApp</h3><p data-en="Export a setlist, send it to your team, they Import it. Notes, chords and order included.">Export setlist, kirim ke tim, mereka Import. Catatan, chord dan urutan ikut terkirim.</p></div></div>
+ </div>
+</div></section>
+
+<section class="s" id="youtube"><div class="wrap two">
+ <div>
+  <p class="kick" data-en="Practice">Latihan</p>
+  <h2 data-en="Practice by section, <span>loop it</span> until it sticks.">Latihan per bagian, <span>ulang terus</span> sampai hafal.</h2>
+  <p class="sub" data-en="Add a <b>YouTube</b> link to each song. Mark Intro, Chorus, Bridge… then <b>play &amp; loop</b> just the part you need.">Pasang link <b>YouTube</b> di tiap lagu. Tandai Intro, Chorus, Bridge… lalu <b>putar &amp; loop</b> bagian yang mau dilatih.</p>
+  <ul class="chk">
+   <li data-en="Video plays right inside SongNote">Video diputar langsung di dalam SongNote</li>
+   <li data-en="Start time is taken from the video position, one tap">Waktu mulai otomatis dari posisi video, sekali tap</li>
+   <li data-en="▶ plays one section, ⟳ loops it">▶ putar satu bagian, ⟳ ulang terus-menerus</li>
+  </ul>
+ </div>
+ <div aria-hidden="true">
+  <div class="vid"><div class="vscr"><span class="pl"></span></div><div class="tl"><span class="seg"></span><span class="ph2"></span></div>
+   <div class="now"><span><span data-en="Position">Posisi</span> <b>1:52</b></span><span>Loop: <b style="color:var(--chd)">Chorus</b></span></div></div>
+  <div class="secs">
+   <div class="sec2"><span class="nm">Intro</span><span class="tm">0:00 – 0:18</span><span class="b">▶</span><span class="b">⟳</span></div>
+   <div class="sec2 act"><span class="nm">Chorus</span><span class="tm">1:35 – 2:10</span><span class="b">▶</span><span class="b on">⟳</span></div>
+   <div class="sec2"><span class="nm">Bridge</span><span class="tm">2:48 – 3:20</span><span class="b">▶</span><span class="b">⟳</span></div>
+  </div>
+ </div>
+</div></section>
+
+<section class="s" id="privasi"><div class="wrap">
+ <p class="kick" data-en="Your data">Data kamu</p>
+ <h2 data-en="Your setlists <em>can't be overwritten</em> by anyone else.">Setlist kamu <em>tidak bisa ditimpa</em> orang lain.</h2>
+ <p class="sub" data-en="SongNote stores setlists <b>on each person's phone</b>, not on a web server. No account, no online database. Sharing only happens when you Export, and an Import is always added as a new setlist.">SongNote menyimpan setlist <b>di HP masing-masing</b>, bukan di server web. Tidak ada akun, tidak ada database online. Berbagi hanya lewat Export, dan Import selalu jadi setlist baru.</p>
+ <div class="phs" aria-hidden="true">
+  <div class="ph me"><span class="no">✓</span><div class="db">HP</div><span data-en="Your phone">HP kamu</span><small data-en="your setlists">setlist kamu</small></div>
+  <div class="ph"><span class="no">✓</span><div class="db">HP</div><span data-en="Guitarist">HP gitaris</span><small data-en="their setlists">setlist dia</small></div>
+  <div class="ph"><span class="no">✓</span><div class="db">HP</div><span data-en="Bassist">HP bassist</span><small data-en="their setlists">setlist dia</small></div>
+ </div>
+ <p class="cloud"><s data-en="shared server">server bersama</s> · <span data-en="every phone is separate">tiap HP terpisah</span></p>
+</div></section>
+
+<section class="s" id="install"><div class="wrap">
+ <p class="kick" data-en="Install">Install</p>
+ <h2 data-en="Install like an app. <em>No Play Store.</em>">Install seperti aplikasi. <em>Tanpa Play Store.</em></h2>
+ <div class="steps">
+  <div class="os"><h3>Android (Chrome)</h3><ol>
+   <li data-en="Open SongNote in <b>Chrome</b> (from WhatsApp? tap <span class=&quot;k&quot;>⋮</span> → Open in Chrome)">Buka SongNote di <b>Chrome</b> (dari WhatsApp? tap <span class="k">⋮</span> → Buka di Chrome)</li>
+   <li data-en="Tap <b>Install now</b>, or <span class=&quot;k&quot;>⋮</span> → <b>Install app</b>">Tap <b>Install sekarang</b>, atau <span class="k">⋮</span> → <b>Instal aplikasi</b></li>
+   <li data-en="Open SongNote from the icon on your home screen">Buka SongNote dari ikon di layar utama</li>
+  </ol></div>
+  <div class="os"><h3>iPhone (Safari)</h3><ol>
+   <li data-en="Open SongNote in <b>Safari</b>">Buka SongNote di <b>Safari</b></li>
+   <li data-en="Tap <b>Share</b> (box with an up arrow)">Tap <b>Bagikan</b> (kotak dengan panah ke atas)</li>
+   <li data-en="Choose <b>Add to Home Screen</b>, then <b>Add</b>">Pilih <b>Tambahkan ke Layar Utama</b>, lalu <b>Tambah</b></li>
+  </ol></div>
+ </div>
+ <div class="cta"><a class="btn pri app" href="#" data-en="Open SongNote →">Buka SongNote →</a></div>
+</div></section>
+
+<section class="s sup" id="dukung"><div class="wrap">
+ <div class="cup" aria-hidden="true">☕</div>
+ <h2 data-en="Free forever. <span>Support it</span> if it helps.">Gratis selamanya. <span>Dukung</span> kalau terbantu.</h2>
+ <p class="sub" data-en="No ads, no account, no paid features. If SongNote helps your music ministry, a small treat helps cover development and new features.">Tanpa iklan, tanpa akun, tanpa fitur berbayar. Kalau SongNote membantu pelayanan musikmu, traktiran kecil membantu biaya pengembangan dan fitur baru.</p>
+ <div class="cta"><a class="btn pri" href="https://trakteer.id/susanto_saputro/reward/traktir-kopi-developer-songnote-nJ67p" target="_blank" rel="noopener noreferrer" data-en="Buy a coffee on Trakteer ↗">Traktir kopi lewat Trakteer ↗</a></div>
+</div></section>
+
+<footer><div class="wrap">
+ <span>© 2026 SongNote</span>
+ <span><a class="app" href="#" data-en="Open app">Buka app</a> · <a href="https://github.com/susantosap-oss/md-chordnote" target="_blank" rel="noopener">GitHub</a></span>
+</div></footer>
+
+<script>
+/* Alamat app SongNote */
+const APP_URL='https://md-chordnote.vercel.app/';
+document.querySelectorAll('a.app').forEach(a=>a.href=APP_URL);
+const els=[...document.querySelectorAll('[data-en]')];els.forEach(e=>e.dataset.id=e.innerHTML);
+function setLang(l){
+ els.forEach(e=>e.innerHTML=l=='en'?e.dataset.en:e.dataset.id);
+ document.documentElement.lang=l;
+ document.querySelectorAll('.lang button').forEach(b=>{b.classList.toggle('on',b.dataset.l==l);b.setAttribute('aria-pressed',b.dataset.l==l)});
+ document.title=l=='en'?'SongNote – Setlists, MD notes & chords on one phone screen':'SongNote – Setlist, catatan MD & chord dalam satu layar HP';
+ try{localStorage.setItem('sn-lang',l)}catch(e){}
+}
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
+let l0=null;try{l0=localStorage.getItem('sn-lang')}catch(e){}
+setLang(l0||(/^(id|ms)/i.test(navigator.language||'')?'id':'en'));
+</script>
+</body>
+</html>
