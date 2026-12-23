@@ -14,6 +14,7 @@ PWA untuk music director: setlist, catatan MD, dan chord dalam satu layar HP
 - Layar "Install Aplikasi SongNote" muncul saat link dibuka di browser, berisi cara install
   (tombol Install, atau ⋮ di Chrome / Bagikan di Safari) dan penjelasan penyimpanan data
 - Mulai dengan setlist kosong; contoh tampilan lagu hanya ditampilkan di UI, tidak disimpan
+- Dua bahasa: Indonesia dan English (otomatis dari bahasa HP, bisa diganti di Menu ☰ atau layar install)
 
 ## Deploy ke Vercel
 1. vercel.com, lalu Add New, Project, lalu pilih repo `md-chordnote`

@@ -127,7 +127,7 @@ button.key small{display:block;font-size:10px;font-weight:600;opacity:.85}
 <div id="links"></div>
 <pre id="chord"></pre>
 <div id="paste">
-<p>Buka "Chord ↗", salin teks chord-nya, lalu tempel di sini.</p>
+<p>Buka "Chord asli ↗", salin teks chord-nya, lalu tempel di sini.</p>
 <textarea id="pIn" spellcheck="false" placeholder="Tempel chord + lirik di sini…"></textarea>
 <div class="row"><button id="pSave" class="pri">Simpan chord</button><button id="pCancel">Batal</button></div>
 </div>
@@ -155,6 +155,8 @@ label input,label select,label textarea{background:var(--pan);border:1px solid v
 label textarea{min-height:120px;resize:vertical}
 label textarea.mono{font:15px/1.45 "JetBrains Mono",monospace;white-space:pre;min-height:200px}
 .hint{font-size:12px;color:var(--dim);margin:0}
+a.btn{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:9px;background:var(--acc);color:#fff;font-weight:700;font-size:17px;text-decoration:none}
+.sup{font-size:44px;text-align:center;margin:6px 0 0}
 .msg{background:var(--pan);border:1px solid var(--line);border-radius:9px;padding:10px;font-size:14px}
 #dlg{position:absolute;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:9;padding:20px}
 #dlg.show{display:flex}
@@ -212,6 +214,8 @@ label textarea.mono{font:15px/1.45 "JetBrains Mono",monospace;white-space:pre;mi
 #inst .msg b{color:var(--chd)}
 #inst .big{min-height:52px;font-size:17px;font-weight:700}
 #inst .ok{border-color:#2e7d4f}
+#inst .lng{display:flex;gap:6px;justify-content:flex-end}
+#inst .lng button{min-height:34px;font-size:13px}
 #inst code{font-family:"JetBrains Mono",monospace;font-size:13px;background:var(--pan);border:1px solid var(--line);border-radius:5px;padding:0 5px}
 </style>
 <div id="inst" role="dialog" aria-labelledby="instT"><div class="in" id="instBody"></div></div>
@@ -226,7 +230,22 @@ const IDX={C:0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,F:5,'E#':5,'F#':6,Gb:6,G:7,'G#':8
 const DEG=[0,2,4,5,7,9,11],MIN=[0,1,1,0,0,1,0];
 const $=s=>document.getElementById(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const VER='2.7.0';
+const VER='2.9.0';
+const SUPPORT_URL='https://trakteer.id/susanto_saputro/reward/traktir-kopi-developer-songnote-nJ67p';
+/* ---------- bahasa (ID / EN) ---------- */
+const LANG=(()=>{let l=null;try{l=localStorage.getItem('mdset:lang')}catch(e){}return l=='id'||l=='en'?l:(/^id|^ms/i.test(navigator.language||'')?'id':'en')})();
+document.documentElement.lang=LANG;
+const EN={"Lagu sebelumnya": "Previous song", "Daftar lagu": "Song list", "Ganti nada": "Change key", "Lagu berikutnya": "Next song", "Catatan MD": "MD notes", "Tampilkan atau sembunyikan catatan MD": "Show or hide MD notes", "Turun setengah nada": "Down a semitone", "Naik setengah nada": "Up a semitone", "Ukuran huruf chord": "Chord font size", "Huruf chord lebih kecil": "Smaller chord text", "Huruf chord lebih besar": "Larger chord text", "Scroll lebih lambat": "Scroll slower", "Scroll lebih cepat": "Scroll faster", "Tampilan untuk alat musik": "View for instrument", "Tombol lainnya": "More buttons", "Buka \"Chord asli ↗\", salin teks chord-nya, lalu tempel di sini.": "Open \"Original chords ↗\", copy the chord text, then paste it here.", "Tempel chord + lirik di sini…": "Paste chords + lyrics here…", "Simpan chord": "Save chords", "Batal": "Cancel", "Ganti / tempel chord": "Replace / paste chords", "Setlist ini belum ada lagunya.": "This setlist has no songs yet.", "+ Tambah lagu": "+ Add song", "Kembali": "Back", "Tutup": "Close", "Buka di YouTube ↗": "Open in YouTube ↗", "Memuat video…": "Loading video…", "Posisi": "Position", "Mundur 5 detik": "Back 5 seconds", "Maju 5 detik": "Forward 5 seconds", "Ya": "Yes", "Belum ada catatan MD untuk lagu ini.": "No MD notes for this song yet.", "Edit lagu": "Edit song", "Link YouTube (https://youtu.be/…)": "YouTube link (https://youtu.be/…)", "Link YouTube": "YouTube link", "Simpan": "Save", "Link harus diawali https://": "Link must start with https://", "Link YouTube tersimpan": "YouTube link saved", "Link YouTube dihapus": "YouTube link removed", "Chord asli ↗": "Original chords ↗", "bagian": "sections", "Ubah link YouTube": "Change YouTube link", "Ubah": "Change", "+ Link YouTube": "+ YouTube link", "Nada": "Key", "Pilih nada lagu. Chord, angka bass dan progresi catatan ikut pindah ke nada ini.": "Choose the song key. Chords, bass numbers and note progressions all move to this key.", "Chord yang ditempel aslinya di nada {0} (betulkan bila salah)": "Pasted chords are originally in {0} (fix if wrong)", "Pilih nada asli teks chord yang ditempel. Nada lagu tetap {0}.": "Choose the original key of the pasted chord text. The song key stays {0}.", "Nada asli chord: {0}": "Original chord key: {0}", "Setlist kosong": "Empty setlist", "Contoh": "Example", "Judul Lagu": "Song Title", "Intro: open chord, keyboard + pad": "Intro: open chord, keyboard + pad", "Interlude: [|1...|5...|6...|4...|] lalu ke Chorus": "Interlude: [|1...|5...|6...|4...|] then to Chorus", "Lirik baris pertama di sini": "First lyric line here", "Lirik baris kedua di sini": "Second lyric line here", "Atas: catatan MD. Progresi angka di dalam [ ] otomatis jadi nama chord sesuai nada. Bawah: chord + lirik yang ditempel, bisa di-transpose.": "Top: MD notes. Number progressions inside [ ] automatically become chord names in the song key. Bottom: pasted chords + lyrics, transposable.", "Ganti setlist": "Switch setlist", "Lagu": "Songs", "Daftar lagu akan tampil seperti ini setelah lagu ditambah:": "Your song list will look like this once songs are added:", "Lagu pembuka": "Opening song", "Lagu kedua": "Second song", "Lagu penutup": "Closing song", "Tap lagu untuk membuka. Untuk edit, ubah urutan atau hapus, buka lagunya lalu tekan \"Edit\".": "Tap a song to open it. To edit, reorder or delete, open the song and tap \"Edit\".", "Setlist aktif: {0}": "Active setlist: {0}", "Semua setlist": "All setlists", "+ Setlist baru": "+ New setlist", "Bagikan & backup": "Share & backup", "Bagikan / Export": "Share / Export", "Backup semua setlist": "Back up all setlists", "Aplikasi": "App", "Info penyimpanan data": "Data storage info", "Install aplikasi": "Install app", "{0} tersimpan di HP ini saja.": "{0} stored on this phone only.", "Lagu baru": "New song", "Judul": "Title", "Nada lagu": "Song key", "Link chord": "Chord link", "Progresi angka tulis di dalam [ ], misalnya [1 . 4 5]. Nanti otomatis muncul nama chordnya.": "Write number progressions inside [ ], e.g. [1 . 4 5]. Chord names appear automatically.", "Chord + lirik (tempel)": "Chords + lyrics (paste)", "Urutan & hapus": "Order & delete", "↑ Naik": "↑ Up", "↓ Turun": "↓ Down", "Hapus lagu": "Delete song", "Judul belum diisi": "Title is empty", "Tersimpan": "Saved", "Urutan diubah": "Order changed", "Hapus lagu \"{0}\" dari setlist ini?": "Delete \"{0}\" from this setlist?", "Lagu dihapus": "Song deleted", "Duplikat setlist ini": "Duplicate this setlist", "Ganti nama": "Rename", "Hapus setlist ini": "Delete this setlist", "Pilih setlist": "Choose setlist", "{0} lagu": "{0} songs", "Setlist baru": "New setlist", "Ganti nama setlist": "Rename setlist", " (salinan)": " (copy)", "Setlist diduplikat": "Setlist duplicated", "Minimal harus ada satu setlist": "You need at least one setlist", "Hapus setlist \"{0}\" beserta semua lagunya?": "Delete setlist \"{0}\" and all its songs?", "Setlist dihapus": "Setlist deleted", "Nama setlist": "Setlist name", "mis. Ibadah Minggu 14 Des": "e.g. Sunday Service Dec 14", "Nama belum diisi": "Name is empty", "File diunduh": "File downloaded", "Unduh tidak didukung di sini": "Download not supported here", "Kirim setlist ini ke player (lewat WhatsApp, dll.). Mereka buka app ini lalu pilih <b>Import</b>. Catatan, chord, dan urutan ikut terkirim.": "Send this setlist to your players (via WhatsApp, etc.). They open this app and choose <b>Import</b>. Notes, chords and order are included.", "Bagikan file": "Share file", "Salin sebagai teks": "Copy as text", "Unduh file .json": "Download .json file", "Bagikan tidak didukung di sini, pakai \"Salin sebagai teks\"": "Sharing not supported here, use \"Copy as text\"", "Tersalin, tinggal tempel di WhatsApp": "Copied, just paste it in WhatsApp", "Gagal menyalin": "Copy failed", "Import setlist": "Import setlist", "Pilih file .json": "Choose a .json file", "atau tempel teks yang dikirim": "or paste the text you received", "Teks setlist": "Setlist text", "Setlist yang di-import ditambahkan sebagai setlist baru. Setlist yang sudah ada tidak berubah.": "Imported setlists are added as new setlists. Existing setlists are not changed.", "Format tidak dikenali": "Format not recognized", "Bukan file setlist MD": "Not a SongNote setlist file", "{0} setlist di-import": "{0} setlist(s) imported", "Link ini bukan link video YouTube. Bagian lagu tetap bisa diisi manual.": "This is not a YouTube video link. You can still fill in song sections manually.", "Video lambat dimuat. Cek internet, atau pakai \"Buka di YouTube ↗\".": "Video is slow to load. Check your internet, or use \"Open in YouTube ↗\".", "Video tidak bisa diputar di dalam app. Pakai \"Buka di YouTube ↗\", lalu isi waktu secara manual.": "This video can't play inside the app. Use \"Open in YouTube ↗\" and enter times manually.", "Video tidak bisa dimuat di sini (perlu internet, dan hanya jalan di versi app). Waktu bagian tetap bisa diisi manual.": "Video can't load here (needs internet, and only works in the app version). You can still enter section times manually.", "Nama bagian": "Section name", "Putar bagian ini": "Play this section", "Ulang bagian ini": "Loop this section", "Hapus bagian": "Delete section", "Mulai": "Start", "Selesai": "End", "Waktu mulai": "Start time", "Waktu selesai": "End time", "Belum ada bagian. Putar videonya, lalu tap nama bagian di bawah saat bagian itu dimulai. Waktu mulai otomatis terisi dari posisi video.": "No sections yet. Play the video, then tap a section name below when that section starts. The start time is taken from the video position.", "Tambah bagian (mulai dari posisi video sekarang)": "Add section (starts at current video position)", "+ Bagian lain…": "+ Other section…", "Modulasi": "Modulation", "Video belum siap": "Video not ready yet", "Isi waktu selesai dulu": "Set the end time first", "Hapus bagian \"{0}\"?": "Delete section \"{0}\"?", "Format waktu: 1:25": "Time format: 1:25", "{0} ditambah di {1}. Tap \"Set\" Selesai saat bagian ini berakhir.": "{0} added at {1}. Tap End \"Set\" when this section ends.", "mis. Solo Gitar": "e.g. Guitar Solo", "{0} setlist, {1} lagu (±{2} KB)": "{0} setlist(s), {1} song(s) (±{2} KB)", "Install Aplikasi SongNote": "Install the SongNote App", "Setlist, catatan MD dan chord untuk pemusik": "Setlists, MD notes and chords for musicians", "✓ SongNote sudah terinstall dan berjalan sebagai aplikasi di HP ini.": "✓ SongNote is installed and running as an app on this phone.", "Pasang SongNote di HP seperti aplikasi biasa: muncul ikon di layar utama, terbuka layar penuh, dan <b>bisa dipakai tanpa internet</b>. Ukurannya kecil dan tidak perlu Play Store.": "Install SongNote on your phone like a regular app: an icon on your home screen, opens full screen, and <b>works without internet</b>. It's tiny and needs no Play Store.", "Install sekarang": "Install now", "Atau install manual": "Or install manually", "Cara install": "How to install", "Link ini sepertinya dibuka dari dalam WhatsApp/aplikasi lain. Tap <b>⋮</b> lalu pilih <b>Buka di Chrome</b> (atau Safari di iPhone) dulu, baru install.": "This link seems to be open inside WhatsApp/another app. Tap <b>⋮</b> and choose <b>Open in Chrome</b> (or Safari on iPhone) first, then install.", "Buka link ini di <b>Safari</b>.": "Open this link in <b>Safari</b>.", "Tap tombol <b>Bagikan</b> (kotak dengan panah ke atas) di bawah layar.": "Tap the <b>Share</b> button (box with an up arrow) at the bottom.", "Pilih <b>Tambahkan ke Layar Utama</b>, lalu <b>Tambah</b>.": "Choose <b>Add to Home Screen</b>, then <b>Add</b>.", "Buka SongNote dari ikon di layar utama.": "Open SongNote from the icon on your home screen.", "Buka link ini di <b>Chrome</b>.": "Open this link in <b>Chrome</b>.", "Tap <b>⋮</b> (titik tiga) di kanan atas.": "Tap <b>⋮</b> (three dots) at the top right.", "Pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>, lalu <b>Instal</b>.": "Choose <b>Install app</b> or <b>Add to Home screen</b>, then <b>Install</b>.", "Buka SongNote dari ikon di layar utama / laci aplikasi.": "Open SongNote from the icon on your home screen / app drawer.", "Di mana setlist saya disimpan?": "Where are my setlists stored?", "Setlist disimpan <b>di HP ini saja</b>, di penyimpanan lokal aplikasi (<code>localStorage</code> milik browser untuk SongNote).": "Setlists are stored <b>on this phone only</b>, in the app's local storage (the browser's <code>localStorage</code> for SongNote).", "<b>Tidak ada server, akun, atau database online.</b> Link web hanya untuk mengunduh aplikasinya. Lagu dan setlist tidak pernah dikirim ke internet.": "<b>No server, no account, no online database.</b> The web link only downloads the app. Songs and setlists are never sent to the internet.", "Pemusik lain yang membuka link yang sama punya setlist <b>sendiri-sendiri</b>. Mereka tidak bisa melihat, mengubah, atau menimpa setlist Anda.": "Other musicians opening the same link have <b>their own</b> setlists. They can't see, change or overwrite yours.", "Setlist hanya berpindah kalau Anda sendiri <b>Bagikan / Export</b>. Saat penerima <b>Import</b>, setlist itu ditambahkan sebagai setlist baru, setlist yang sudah ada tidak berubah.": "Setlists only move when you <b>Share / Export</b> them yourself. When someone <b>Imports</b>, it is added as a new setlist; existing setlists stay unchanged.", "Saat aplikasi di-update, setlist tetap aman.": "Your setlists stay safe when the app updates.", "<b>Perlu diingat:</b> setlist bisa hilang kalau aplikasi di-uninstall, data situs/browser dihapus, atau ganti HP. Simpan cadangan lewat <b>Menu ☰ → Backup semua setlist</b>.": "<b>Keep in mind:</b> setlists can be lost if the app is uninstalled, site/browser data is cleared, or you change phones. Keep a backup via <b>Menu ☰ → Back up all setlists</b>.", "Di HP ini sekarang tersimpan: {0}.": "Currently stored on this phone: {0}.", "Lanjut pakai di browser": "Continue in browser", "Install dibatalkan": "Install cancelled", "SongNote terinstall. Buka dari layar utama HP.": "SongNote installed. Open it from your home screen.", "Mode bass: angka not bass di nada {0}": "Bass mode: bass note numbers in {0}", "Mode chord: gitar / keyboard": "Chord mode: guitar / keyboard", "Chord asli {0} otomatis dipindah ke {1}": "Original chords in {0} moved to {1} automatically", "☕ Dukung SongNote": "☕ Support SongNote", "SongNote gratis selamanya, tanpa iklan dan tanpa akun. Kalau SongNote membantu pelayanan musikmu, traktiran kecil membantu biaya pengembangan dan fitur-fitur baru. Terima kasih! 🙌": "SongNote is free forever, with no ads and no account. If SongNote helps your music ministry, a small treat helps cover development and new features. Thank you! 🙌", "Traktir kopi lewat Trakteer ↗": "Buy a coffee on Trakteer ↗", "Bisa bayar pakai QRIS, e-wallet, dan metode lain di halaman Trakteer. Sepenuhnya sukarela: semua fitur SongNote tetap gratis.": "Pay with QRIS, e-wallets and other methods on the Trakteer page. Completely optional: every SongNote feature stays free.", "Halaman Trakteer dibuka di browser. SongNote tidak mengirim data setlist atau data apa pun.": "The Trakteer page opens in your browser. SongNote does not send your setlists or any other data."};
+function T(s,...a){const r=(LANG=='en'&&EN[s])||s;return a.length?r.replace(/\{(\d)\}/g,(m,i)=>a[i]??m):r}
+function setLang(l){try{localStorage.setItem('mdset:lang',l)}catch(e){}location.reload()}
+const langBtns=()=>'<button data-lang="id"'+(LANG=='id'?' class="pri"':'')+'>Bahasa Indonesia</button><button data-lang="en"'+(LANG=='en'?' class="pri"':'')+'>English</button>';
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(b&&b.dataset.lang!=LANG)setLang(b.dataset.lang)});
+function i18nStatic(){
+ if(LANG!='en')return;
+ const w=document.createTreeWalker(document.getElementById('app'),NodeFilter.SHOW_TEXT);let n;
+ while((n=w.nextNode())){const k=n.nodeValue.trim();if(k&&EN[k])n.nodeValue=n.nodeValue.replace(k,EN[k])}
+ document.querySelectorAll('#app [aria-label],#app [title],#app [placeholder]').forEach(e=>['aria-label','title','placeholder'].forEach(a=>{const v=e.getAttribute(a);if(v&&EN[v])e.setAttribute(a,EN[v])}));
+}
 const uid=()=>Math.random().toString(36).slice(2,10);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
@@ -286,8 +305,8 @@ function renderNotes(){
  const lines=(s.n||'').split('\n').filter(l=>l.trim());
  el.innerHTML=(lines.length?'<ul>'+lines.map(l=>{
   const ps=[];const t=esc(l).replace(/\[([^\]]*)\]/g,(m,p)=>{ps.push(p);return '<span class="pn">'+p+'</span>'});
-  return '<li>'+t+ps.map(p=>prog(K(s),p)).join('')+'</li>'}).join('')+'</ul>':'<p class="empty">Belum ada catatan MD untuk lagu ini.</p>')
-  +'<button id="nE" aria-label="Edit lagu">Edit</button>';
+  return '<li>'+t+ps.map(p=>prog(K(s),p)).join('')+'</li>'}).join('')+'</ul>':'<p class="empty">'+T('Belum ada catatan MD untuk lagu ini.')+'</p>')
+  +'<button id="nE" aria-label="'+T('Edit lagu')+'">Edit</button>';
  $('nE').onclick=()=>songForm(L().pos);
  fit();
 }
@@ -302,11 +321,11 @@ function renderChord(){
 const isUrl=u=>/^https?:\/\/\S+$/i.test(u||'');
 function renderLinks(edit){
  const s=S(),el=$('links');if(!s){el.innerHTML='';return}
- if(edit){el.innerHTML='<div id="ytBox"><input id="ytIn" type="url" inputmode="url" placeholder="Link YouTube (https://youtu.be/…)" value="'+esc(s.y||'')+'" aria-label="Link YouTube"><button id="ytS" class="pri">Simpan</button><button id="ytX">Batal</button></div>';
+ if(edit){el.innerHTML='<div id="ytBox"><input id="ytIn" type="url" inputmode="url" placeholder="'+T('Link YouTube (https://youtu.be/…)')+'" value="'+esc(s.y||'')+'" aria-label="'+T('Link YouTube')+'"><button id="ytS" class="pri">'+T('Simpan')+'</button><button id="ytX">'+T('Batal')+'</button></div>';
   $('ytIn').focus();$('ytX').onclick=()=>renderLinks();
-  $('ytS').onclick=()=>{const v=$('ytIn').value.trim();if(v&&!isUrl(v)){toast('Link harus diawali https://');return}s.y=v;save();renderLinks();toast(v?'Link YouTube tersimpan':'Link YouTube dihapus')};return}
- el.innerHTML=(isUrl(s.u)?'<a href="'+esc(s.u)+'" target="_blank" rel="noopener">Chord asli ↗</a>':'')
-  +(isUrl(s.y)?'<a class="yt" id="ytOpen" href="'+esc(s.y)+'">YouTube'+((s.ys||[]).length?' · '+s.ys.length+' bagian':'')+'</a><button class="add" id="ytE" aria-label="Ubah link YouTube">Ubah</button>':'<button class="add" id="ytE">+ Link YouTube</button>');
+  $('ytS').onclick=()=>{const v=$('ytIn').value.trim();if(v&&!isUrl(v)){toast(T('Link harus diawali https://'));return}s.y=v;save();renderLinks();toast(T(v?'Link YouTube tersimpan':'Link YouTube dihapus'))};return}
+ el.innerHTML=(isUrl(s.u)?'<a href="'+esc(s.u)+'" target="_blank" rel="noopener">'+T('Chord asli ↗')+'</a>':'')
+  +(isUrl(s.y)?'<a class="yt" id="ytOpen" href="'+esc(s.y)+'">YouTube'+((s.ys||[]).length?' · '+s.ys.length+' '+T('bagian'):'')+'</a><button class="add" id="ytE" aria-label="'+T('Ubah link YouTube')+'">'+T('Ubah')+'</button>':'<button class="add" id="ytE">'+T('+ Link YouTube')+'</button>');
  $('ytE').onclick=()=>renderLinks(true);
  if($('ytOpen'))$('ytOpen').onclick=e=>{e.preventDefault();ytOpen()};
 }
@@ -329,11 +348,11 @@ function setChart(s,txt,target){
 function keyPick(){
  const s=S();if(!s)return;stop();
  const g=(id,sel)=>'<div class="kg" id="'+id+'">'+NOTES.map(k=>'<button data-k="'+k+'"'+(k==sel?' class="pri"':'')+'>'+k+'</button>').join('')+'</div>';
- openOv('Nada · '+s.t,
-  '<p class="hint">Pilih nada lagu. Chord, angka bass dan progresi catatan ikut pindah ke nada ini.</p>'+g('kMain',K(s))
-  +(s.c?'<details style="margin-top:14px"><summary class="sec" style="cursor:pointer">Chord yang ditempel aslinya di nada '+esc(s.k)+' (betulkan bila salah)</summary><p class="hint">Pilih nada asli teks chord yang ditempel. Nada lagu tetap '+esc(K(s))+'.</p>'+g('kBase',s.k)+'</details>':''));
- $('kMain').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(s.c)s.tr=off(b.dataset.k,s.k);else{s.k=b.dataset.k;s.tr=0}save();closeOv();render();toast('Nada '+K(s))};
- if($('kBase'))$('kBase').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=K(s);s.k=b.dataset.k;s.tr=off(t,s.k);save();closeOv();render();toast('Nada asli chord: '+s.k)};
+ openOv(T('Nada')+' · '+s.t,
+  '<p class="hint">'+T('Pilih nada lagu. Chord, angka bass dan progresi catatan ikut pindah ke nada ini.')+'</p>'+g('kMain',K(s))
+  +(s.c?'<details style="margin-top:14px"><summary class="sec" style="cursor:pointer">'+T('Chord yang ditempel aslinya di nada {0} (betulkan bila salah)',esc(s.k))+'</summary><p class="hint">'+T('Pilih nada asli teks chord yang ditempel. Nada lagu tetap {0}.',esc(K(s)))+'</p>'+g('kBase',s.k)+'</details>':''));
+ $('kMain').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(s.c)s.tr=off(b.dataset.k,s.k);else{s.k=b.dataset.k;s.tr=0}save();closeOv();render();toast(T('Nada')+' '+K(s))};
+ if($('kBase'))$('kBase').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=K(s);s.k=b.dataset.k;s.tr=off(t,s.k);save();closeOv();render();toast(T('Nada asli chord: {0}',s.k))};
 }
 function render(){
  const l=L(),n=l.songs.length;
@@ -342,7 +361,7 @@ function render(){
  $('lname').textContent=l.name+(n?' · '+(l.pos+1)+'/'+n:'');
  $('app').classList.toggle('nosong',!s);
  $('prev').disabled=!s||l.pos==0;$('next').disabled=!s||l.pos>=n-1;
- if(!s){$('name').textContent='Setlist kosong';$('key').style.display='none';$('exBox').innerHTML=exHtml();return}
+ if(!s){$('name').textContent=T('Setlist kosong');$('key').style.display='none';$('exBox').innerHTML=exHtml();return}
  $('key').style.display='';$('name').textContent=(l.pos+1)+'. '+s.t;showKey(s);
  renderLinks();
  renderNotes();renderChord();$('sheet').scrollTop=0;
@@ -351,10 +370,10 @@ function render(){
 const EX={t:'Judul Lagu',k:'G',n:['Intro: open chord, keyboard + pad','Intro 1 bar [1 . 4 5 1.]','Interlude: [|1...|5...|6...|4...|] lalu ke Chorus'],
  c:'Intro: G  C  D  G\n\n     G          C\nLirik baris pertama di sini\n      Em        D\nLirik baris kedua di sini'};
 function exHtml(){
- return '<div class="ex"><span class="tag">Contoh</span><div class="exh" style="margin-top:8px"><span class="t">1. '+EX.t+'</span><span class="key">'+EX.k+'</span></div>'
-  +'<ul>'+EX.n.map(l=>{const ps=[];const t=esc(l).replace(/\[([^\]]*)\]/g,(m,p)=>{ps.push(p);return '<span class="pn">'+p+'</span>'});return '<li>'+t+ps.map(p=>prog(EX.k,p)).join('')+'</li>'}).join('')+'</ul>'
-  +'<pre>'+EX.c.split('\n').map(l=>trLine(l,0,EX.k,false)??esc(l)).join('\n')+'</pre>'
-  +'<p class="hint" style="margin-top:10px">Atas: catatan MD. Progresi angka di dalam [ ] otomatis jadi nama chord sesuai nada. Bawah: chord + lirik yang ditempel, bisa di-transpose.</p></div>';
+ return '<div class="ex"><span class="tag">'+T('Contoh')+'</span><div class="exh" style="margin-top:8px"><span class="t">1. '+T(EX.t)+'</span><span class="key">'+EX.k+'</span></div>'
+  +'<ul>'+EX.n.map(l=>{const ps=[];const t=esc(T(l)).replace(/\[([^\]]*)\]/g,(m,p)=>{ps.push(p);return '<span class="pn">'+p+'</span>'});return '<li>'+t+ps.map(p=>prog(EX.k,p)).join('')+'</li>'}).join('')+'</ul>'
+  +'<pre>'+EX.c.split('\n').map(l=>trLine(l,0,EX.k,false)??esc(T(l))).join('\n')+'</pre>'
+  +'<p class="hint" style="margin-top:10px">'+T('Atas: catatan MD. Progresi angka di dalam [ ] otomatis jadi nama chord sesuai nada. Bawah: chord + lirik yang ditempel, bisa di-transpose.')+'</p></div>';
 }
 function go(i){const l=L();if(i<0||i>=l.songs.length)return;l.pos=i;save();stop();closeOv();render()}
 function setFs(v){fs=Math.min(34,Math.max(12,v));$('sheet').style.setProperty('--fs',fs+'px');store.set('mdset:fs',fs);fitChord()}
@@ -375,88 +394,97 @@ $('ovBack').onclick=()=>back&&back();
 function menu(){
  const l=L();stop();
  openOv(l.name,
-  '<div class="acts"><button id="mAdd" class="pri">+ Tambah lagu</button><button id="mLists">Ganti setlist</button></div>'
-  +'<p class="sec">Lagu ('+l.songs.length+')</p>'
-  +(l.songs.length?'':'<p class="hint"><span class="tag">Contoh</span> Daftar lagu akan tampil seperti ini setelah lagu ditambah:</p>'
-   +[['Lagu pembuka','G'],['Lagu kedua','D'],['Lagu penutup','C']].map((x,i)=>'<div class="it demo msg"><b>'+(i+1)+'</b><span class="t">'+x[0]+'</span><span class="key">'+x[1]+'</span></div>').join(''))
+  '<div class="acts"><button id="mAdd" class="pri">'+T('+ Tambah lagu')+'</button><button id="mLists">'+T('Ganti setlist')+'</button></div>'
+  +'<p class="sec">'+T('Lagu')+' ('+l.songs.length+')</p>'
+  +(l.songs.length?'':'<p class="hint"><span class="tag">'+T('Contoh')+'</span> '+T('Daftar lagu akan tampil seperti ini setelah lagu ditambah:')+'</p>'
+   +[['Lagu pembuka','G'],['Lagu kedua','D'],['Lagu penutup','C']].map((x,i)=>'<div class="it demo msg"><b>'+(i+1)+'</b><span class="t">'+T(x[0])+'</span><span class="key">'+x[1]+'</span></div>').join(''))
   +l.songs.map((s,i)=>'<button class="it'+(i==l.pos?' cur':'')+'" data-i="'+i+'"><b>'+(i+1)+'</b><span class="t">'+esc(s.t)+'</span><span class="key">'+esc(K(s))+'</span></button>').join('')
-  +(l.songs.length?'<p class="hint">Tap lagu untuk membuka. Untuk edit, ubah urutan atau hapus, buka lagunya lalu tekan "Edit".</p>':''));
+  +(l.songs.length?'<p class="hint">'+T('Tap lagu untuk membuka. Untuk edit, ubah urutan atau hapus, buka lagunya lalu tekan "Edit".')+'</p>':''));
  $('ovBody').onclick=e=>{const b=e.target.closest('.it');if(b)go(+b.dataset.i)};
  $('mAdd').onclick=()=>songForm(-1,menu);$('mLists').onclick=lists;
 }
 function mainMenu(){
  const l=L();stop();
  openOv('Menu',
-  '<p class="sec">Setlist aktif: '+esc(l.name)+'</p><div class="acts"><button id="xSongs" class="pri">Daftar lagu ('+l.songs.length+')</button><button id="xAdd">+ Tambah lagu</button><button id="xLists">Semua setlist</button><button id="xNew">+ Setlist baru</button></div>'
-  +'<p class="sec">Bagikan & backup</p><div class="acts"><button id="xShare">Bagikan / Export</button><button id="xImp">Import</button><button id="xBak">Backup semua setlist</button></div>'
-  +'<p class="sec">Aplikasi</p><div class="acts"><button id="xInst">'+(isApp()?'Info penyimpanan data':'Install aplikasi')+'</button></div>'
-  +'<p class="hint" style="margin-top:14px">SongNote v'+VER+' · '+stat()+' tersimpan di HP ini saja.</p>');
+  '<p class="sec">'+T('Setlist aktif: {0}',esc(l.name))+'</p><div class="acts"><button id="xSongs" class="pri">'+T('Daftar lagu')+' ('+l.songs.length+')</button><button id="xAdd">'+T('+ Tambah lagu')+'</button><button id="xLists">'+T('Semua setlist')+'</button><button id="xNew">'+T('+ Setlist baru')+'</button></div>'
+  +'<p class="sec">'+T('Bagikan & backup')+'</p><div class="acts"><button id="xShare">'+T('Bagikan / Export')+'</button><button id="xImp">Import</button><button id="xBak">'+T('Backup semua setlist')+'</button></div>'
+  +'<p class="sec">'+T('Aplikasi')+'</p><div class="acts"><button id="xInst">'+T(isApp()?'Info penyimpanan data':'Install aplikasi')+'</button><button id="xSup">'+T('☕ Dukung SongNote')+'</button></div>'
+  +'<p class="sec">Bahasa / Language</p><div class="acts">'+langBtns()+'</div>'
+  +'<p class="hint" style="margin-top:14px">SongNote v'+VER+' · '+T('{0} tersimpan di HP ini saja.',stat())+'</p>');
  $('xSongs').onclick=menu;$('xAdd').onclick=()=>songForm(-1,mainMenu);$('xLists').onclick=lists;
- $('xNew').onclick=()=>nameForm('Setlist baru','',n=>{const x={id:uid(),name:n,songs:[],pos:0};D.lists.push(x);D.cur=x.id;save();render();menu()});
+ $('xNew').onclick=()=>nameForm(T('Setlist baru'),'',n=>{const x={id:uid(),name:n,songs:[],pos:0};D.lists.push(x);D.cur=x.id;save();render();menu()});
  $('xShare').onclick=share;$('xImp').onclick=imp;$('xBak').onclick=()=>dl(true);
- $('xInst').onclick=()=>{closeOv();showInst()};
+ $('xInst').onclick=()=>{closeOv();showInst()};$('xSup').onclick=support;
+}
+function support(){
+ openOv(T('☕ Dukung SongNote'),
+  '<p class="sup">☕</p>'
+  +'<p class="msg">'+T('SongNote gratis selamanya, tanpa iklan dan tanpa akun. Kalau SongNote membantu pelayanan musikmu, traktiran kecil membantu biaya pengembangan dan fitur-fitur baru. Terima kasih! 🙌')+'</p>'
+  +'<a class="btn" href="'+SUPPORT_URL+'" target="_blank" rel="noopener noreferrer">'+T('Traktir kopi lewat Trakteer ↗')+'</a>'
+  +'<p class="hint">'+T('Bisa bayar pakai QRIS, e-wallet, dan metode lain di halaman Trakteer. Sepenuhnya sukarela: semua fitur SongNote tetap gratis.')+'</p>'
+  +'<p class="hint">'+T('Halaman Trakteer dibuka di browser. SongNote tidak mengirim data setlist atau data apa pun.')+'</p>',mainMenu);
 }
 function songForm(i,ret){
  const l=L(),s=i>=0?l.songs[i]:{t:'',k:'C',u:'',y:'',n:'',c:'',tr:0};ret=ret||closeOv;
- openOv(i>=0?'Edit lagu':'Lagu baru',
-  '<label>Judul<input id="fT" value="'+esc(s.t)+'" autocomplete="off"></label>'
-  +'<label>Nada lagu<select id="fK">'+NOTES.map(k=>'<option'+(k==K(s)?' selected':'')+'>'+k+'</option>').join('')+'</select></label>'
-  +'<label>Link chord<input id="fU" type="url" value="'+esc(s.u)+'" placeholder="https://…" autocomplete="off"></label>'
-  +'<label>Link YouTube<input id="fY" type="url" value="'+esc(s.y)+'" placeholder="https://youtu.be/…" autocomplete="off"></label>'
-  +'<label>Catatan MD<textarea id="fN" placeholder="Intro: open chord\nInterlude: [|1...|5...|6...|4...|]">'+esc(s.n)+'</textarea></label>'
-  +'<p class="hint">Progresi angka tulis di dalam [ ], misalnya [1 . 4 5]. Nanti otomatis muncul nama chordnya.</p>'
-  +'<label>Chord + lirik (tempel)<textarea id="fC" class="mono" spellcheck="false">'+esc(s.c)+'</textarea></label>'
-  +'<div class="row"><button id="fS" class="pri">Simpan</button><button id="fX">Batal</button></div>'
-  +(i>=0?'<p class="sec">Urutan & hapus</p><div class="row"><button id="mvU"'+(i==0?' disabled':'')+'>↑ Naik</button><button id="mvD"'+(i>=l.songs.length-1?' disabled':'')+'>↓ Turun</button><button id="fDel" class="del">Hapus lagu</button></div>':''),ret);
+ openOv(T(i>=0?'Edit lagu':'Lagu baru'),
+  '<label>'+T('Judul')+'<input id="fT" value="'+esc(s.t)+'" autocomplete="off"></label>'
+  +'<label>'+T('Nada lagu')+'<select id="fK">'+NOTES.map(k=>'<option'+(k==K(s)?' selected':'')+'>'+k+'</option>').join('')+'</select></label>'
+  +'<label>'+T('Link chord')+'<input id="fU" type="url" value="'+esc(s.u)+'" placeholder="https://…" autocomplete="off"></label>'
+  +'<label>'+T('Link YouTube')+'<input id="fY" type="url" value="'+esc(s.y)+'" placeholder="https://youtu.be/…" autocomplete="off"></label>'
+  +'<label>'+T('Catatan MD')+'<textarea id="fN" placeholder="Intro: open chord\nInterlude: [|1...|5...|6...|4...|]">'+esc(s.n)+'</textarea></label>'
+  +'<p class="hint">'+T('Progresi angka tulis di dalam [ ], misalnya [1 . 4 5]. Nanti otomatis muncul nama chordnya.')+'</p>'
+  +'<label>'+T('Chord + lirik (tempel)')+'<textarea id="fC" class="mono" spellcheck="false">'+esc(s.c)+'</textarea></label>'
+  +'<div class="row"><button id="fS" class="pri">'+T('Simpan')+'</button><button id="fX">'+T('Batal')+'</button></div>'
+  +(i>=0?'<p class="sec">'+T('Urutan & hapus')+'</p><div class="row"><button id="mvU"'+(i==0?' disabled':'')+'>'+T('↑ Naik')+'</button><button id="mvD"'+(i>=l.songs.length-1?' disabled':'')+'>'+T('↓ Turun')+'</button><button id="fDel" class="del">'+T('Hapus lagu')+'</button></div>':''),ret);
  $('fX').onclick=ret;
  $('fS').onclick=()=>{
-  const t=$('fT').value.trim();if(!t){toast('Judul belum diisi');$('fT').focus();return}
+  const t=$('fT').value.trim();if(!t){toast(T('Judul belum diisi'));$('fT').focus();return}
   const o={...s,t,u:$('fU').value.trim(),y:$('fY').value.trim(),n:$('fN').value.replace(/\s+$/,'')},nc=$('fC').value.replace(/\s+$/,''),tg=$('fK').value;
   if(nc!==(s.c||''))setChart(o,nc,tg);else if(o.c)o.tr=off(tg,o.k);else{o.k=tg;o.tr=0}
   if(i>=0)l.songs[i]=o;else{o.id=uid();l.songs.push(o);l.pos=l.songs.length-1}
-  save();closeOv();render();toast('Tersimpan')};
+  save();closeOv();render();toast(T('Tersimpan'))};
  if(i>=0){
-  const mv=d=>{const a=l.songs,[x]=a.splice(i,1);a.splice(i+d,0,x);l.pos=i+d;save();render();songForm(i+d,ret);toast('Urutan diubah')};
+  const mv=d=>{const a=l.songs,[x]=a.splice(i,1);a.splice(i+d,0,x);l.pos=i+d;save();render();songForm(i+d,ret);toast(T('Urutan diubah'))};
   $('mvU').onclick=()=>mv(-1);$('mvD').onclick=()=>mv(1);
-  $('fDel').onclick=()=>ask('Hapus lagu "'+s.t+'" dari setlist ini?',()=>{l.songs.splice(i,1);save();closeOv();render();toast('Lagu dihapus')});
+  $('fDel').onclick=()=>ask(T('Hapus lagu "{0}" dari setlist ini?',s.t),()=>{l.songs.splice(i,1);save();closeOv();render();toast(T('Lagu dihapus'))});
  }
 }
 function lists(){
- openOv('Semua setlist',
-  '<div class="acts"><button id="lNew" class="pri">+ Setlist baru</button><button id="lDup">Duplikat setlist ini</button><button id="lRen">Ganti nama</button><button id="lDel" class="del">Hapus setlist ini</button></div>'
-  +'<p class="sec">Pilih setlist</p>'
-  +D.lists.map(x=>'<button class="it'+(x.id==D.cur?' cur':'')+'" data-id="'+esc(x.id)+'"><span class="t">'+esc(x.name)+'</span><small>'+x.songs.length+' lagu</small></button>').join(''),mainMenu);
+ openOv(T('Semua setlist'),
+  '<div class="acts"><button id="lNew" class="pri">'+T('+ Setlist baru')+'</button><button id="lDup">'+T('Duplikat setlist ini')+'</button><button id="lRen">'+T('Ganti nama')+'</button><button id="lDel" class="del">'+T('Hapus setlist ini')+'</button></div>'
+  +'<p class="sec">'+T('Pilih setlist')+'</p>'
+  +D.lists.map(x=>'<button class="it'+(x.id==D.cur?' cur':'')+'" data-id="'+esc(x.id)+'"><span class="t">'+esc(x.name)+'</span><small>'+T('{0} lagu',x.songs.length)+'</small></button>').join(''),mainMenu);
  $('ovBody').onclick=e=>{const b=e.target.closest('.it');if(b){D.cur=b.dataset.id;save();render();menu()}};
- $('lNew').onclick=()=>nameForm('Setlist baru','',n=>{const x={id:uid(),name:n,songs:[],pos:0};D.lists.push(x);D.cur=x.id;save();render();menu()});
- $('lRen').onclick=()=>nameForm('Ganti nama setlist',L().name,n=>{L().name=n;save();render();lists()});
- $('lDup').onclick=()=>{const x=JSON.parse(JSON.stringify(L()));x.id=uid();x.name+=' (salinan)';x.songs.forEach(s=>s.id=uid());D.lists.push(x);D.cur=x.id;save();render();lists();toast('Setlist diduplikat')};
- $('lDel').onclick=()=>{if(D.lists.length<2){toast('Minimal harus ada satu setlist');return}
-  ask('Hapus setlist "'+L().name+'" beserta semua lagunya?',()=>{D.lists=D.lists.filter(x=>x.id!=D.cur);D.cur=D.lists[0].id;save();render();lists();toast('Setlist dihapus')})};
+ $('lNew').onclick=()=>nameForm(T('Setlist baru'),'',n=>{const x={id:uid(),name:n,songs:[],pos:0};D.lists.push(x);D.cur=x.id;save();render();menu()});
+ $('lRen').onclick=()=>nameForm(T('Ganti nama setlist'),L().name,n=>{L().name=n;save();render();lists()});
+ $('lDup').onclick=()=>{const x=JSON.parse(JSON.stringify(L()));x.id=uid();x.name+=T(' (salinan)');x.songs.forEach(s=>s.id=uid());D.lists.push(x);D.cur=x.id;save();render();lists();toast(T('Setlist diduplikat'))};
+ $('lDel').onclick=()=>{if(D.lists.length<2){toast(T('Minimal harus ada satu setlist'));return}
+  ask(T('Hapus setlist "{0}" beserta semua lagunya?',L().name),()=>{D.lists=D.lists.filter(x=>x.id!=D.cur);D.cur=D.lists[0].id;save();render();lists();toast(T('Setlist dihapus'))})};
 }
 function nameForm(title,val,done){
- openOv(title,'<label>Nama setlist<input id="nmI" value="'+esc(val)+'" placeholder="mis. Ibadah Minggu 14 Des" autocomplete="off"></label><div class="row"><button id="nmS" class="pri">Simpan</button><button id="nmX">Batal</button></div>',lists);
+ openOv(title,'<label>'+T('Nama setlist')+'<input id="nmI" value="'+esc(val)+'" placeholder="'+T('mis. Ibadah Minggu 14 Des')+'" autocomplete="off"></label><div class="row"><button id="nmS" class="pri">'+T('Simpan')+'</button><button id="nmX">'+T('Batal')+'</button></div>',lists);
  $('nmI').focus();$('nmX').onclick=lists;
- $('nmS').onclick=()=>{const n=$('nmI').value.trim();if(!n){toast('Nama belum diisi');return}done(n)};
+ $('nmS').onclick=()=>{const n=$('nmI').value.trim();if(!n){toast(T('Nama belum diisi'));return}done(n)};
 }
 
 /* ---------- export / import ---------- */
 const pack=all=>JSON.stringify(all?{app:'md-chordnote',v:2,lists:D.lists}:{app:'md-chordnote',v:2,list:L()},null,1);
 const fname=all=>(all?'backup-setlist':L().name).replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')+'.json';
 const file=all=>new File([pack(all)],fname(all),{type:'application/json'});
-const dl=all=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(file(all));a.download=fname(all);document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('File diunduh')}catch(e){toast('Unduh tidak didukung di sini')}};
+const dl=all=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(file(all));a.download=fname(all);document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast(T('File diunduh'))}catch(e){toast(T('Unduh tidak didukung di sini'))}};
 function share(){
- openOv('Bagikan / Export',
-  '<p class="msg">Kirim setlist ini ke player (lewat WhatsApp, dll.). Mereka buka app ini lalu pilih <b>Import</b>. Catatan, chord, dan urutan ikut terkirim.</p>'
-  +'<div class="acts"><button id="eShare" class="pri">Bagikan file</button><button id="eCopy">Salin sebagai teks</button><button id="eDl">Unduh file .json</button><button id="eAll">Backup semua setlist</button></div>',mainMenu);
- $('eShare').onclick=async()=>{try{const f=file(false);if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:L().name});return}throw 0}catch(e){if(e&&e.name=='AbortError')return;toast('Bagikan tidak didukung di sini, pakai "Salin sebagai teks"')}};
- $('eCopy').onclick=async()=>{try{await navigator.clipboard.writeText(pack(false));toast('Tersalin, tinggal tempel di WhatsApp')}catch(e){toast('Gagal menyalin')}};
+ openOv(T('Bagikan / Export'),
+  '<p class="msg">'+T('Kirim setlist ini ke player (lewat WhatsApp, dll.). Mereka buka app ini lalu pilih <b>Import</b>. Catatan, chord, dan urutan ikut terkirim.')+'</p>'
+  +'<div class="acts"><button id="eShare" class="pri">'+T('Bagikan file')+'</button><button id="eCopy">'+T('Salin sebagai teks')+'</button><button id="eDl">'+T('Unduh file .json')+'</button><button id="eAll">'+T('Backup semua setlist')+'</button></div>',mainMenu);
+ $('eShare').onclick=async()=>{try{const f=file(false);if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:L().name});return}throw 0}catch(e){if(e&&e.name=='AbortError')return;toast(T('Bagikan tidak didukung di sini, pakai "Salin sebagai teks"'))}};
+ $('eCopy').onclick=async()=>{try{await navigator.clipboard.writeText(pack(false));toast(T('Tersalin, tinggal tempel di WhatsApp'))}catch(e){toast(T('Gagal menyalin'))}};
  $('eDl').onclick=()=>dl(false);$('eAll').onclick=()=>dl(true);
 }
 function imp(){
- openOv('Import setlist',
-  '<label>Pilih file .json<input id="iF" type="file" accept=".json,application/json,text/plain"></label>'
-  +'<p class="sec">atau tempel teks yang dikirim</p><label>Teks setlist<textarea id="iT" class="mono" spellcheck="false" placeholder=\'{"app":"md-chordnote", …}\'></textarea></label>'
-  +'<div class="row"><button id="iGo" class="pri">Import</button></div><p class="hint">Setlist yang di-import ditambahkan sebagai setlist baru. Setlist yang sudah ada tidak berubah.</p>',mainMenu);
+ openOv(T('Import setlist'),
+  '<label>'+T('Pilih file .json')+'<input id="iF" type="file" accept=".json,application/json,text/plain"></label>'
+  +'<p class="sec">'+T('atau tempel teks yang dikirim')+'</p><label>'+T('Teks setlist')+'<textarea id="iT" class="mono" spellcheck="false" placeholder=\'{"app":"md-chordnote", …}\'></textarea></label>'
+  +'<div class="row"><button id="iGo" class="pri">Import</button></div><p class="hint">'+T('Setlist yang di-import ditambahkan sebagai setlist baru. Setlist yang sudah ada tidak berubah.')+'</p>',mainMenu);
  $('iF').onchange=async e=>{const f=e.target.files[0];if(f){$('iT').value=await f.text();doImp()}};
  $('iGo').onclick=doImp;
 }
@@ -464,12 +492,12 @@ function clean(x){
  return {id:uid(),name:String(x.name||'Setlist').slice(0,80),pos:0,songs:(Array.isArray(x.songs)?x.songs:[]).map(s=>({id:uid(),t:String(s.t||'Tanpa judul'),k:NOTES.includes(s.k)?s.k:(IDX[s.k]!=null?NOTES[IDX[s.k]]:'C'),u:/^https?:\/\//.test(s.u||'')?String(s.u):'',y:/^https?:\/\//.test(s.y||'')?String(s.y):'',n:String(s.n||''),c:String(s.c||''),tr:Number.isInteger(s.tr)?Math.max(-6,Math.min(6,s.tr)):0,kd:s.kd?1:0,ys:(Array.isArray(s.ys)?s.ys:[]).slice(0,60).map(x=>({id:uid(),nm:String(x.nm||'Bagian').slice(0,40),a:+x.a||0,b:+x.b||0}))}))};
 }
 function doImp(){
- let o;try{o=JSON.parse($('iT').value)}catch(e){toast('Format tidak dikenali');return}
+ let o;try{o=JSON.parse($('iT').value)}catch(e){toast(T('Format tidak dikenali'));return}
  const arr=o&&o.app=='md-chordnote'?(o.lists||(o.list?[o.list]:[])):[];
- if(!arr.length){toast('Bukan file setlist MD');return}
+ if(!arr.length){toast(T('Bukan file setlist MD'));return}
  const add=arr.map(clean);
  add.forEach(x=>{if(D.lists.some(y=>y.name==x.name))x.name+=' (import)'});
- D.lists.push(...add);D.cur=add[0].id;save();render();menu();toast(add.length+' setlist di-import');
+ D.lists.push(...add);D.cur=add[0].id;save();render();menu();toast(T('{0} setlist di-import',add.length));
 }
 
 /* ---------- YouTube + bagian lagu ---------- */
@@ -492,18 +520,18 @@ function ytOpen(){
  const s=S();if(!s)return;stop();
  const id=ytId(s.y);s.ys=s.ys||[];
  $('ytT').textContent=s.t;$('ytExt').href=s.y;$('yt').classList.add('show');
- $('ytMsg').style.display='flex';$('ytMsg').textContent=id?'Memuat video…':'Link ini bukan link video YouTube. Bagian lagu tetap bisa diisi manual.';
+ $('ytMsg').style.display='flex';$('ytMsg').textContent=T(id?'Memuat video…':'Link ini bukan link video YouTube. Bagian lagu tetap bisa diisi manual.');
  renderSecs();
  if(!id)return;
  loadApi().then(()=>{
   if(yp){try{yp.destroy()}catch(e){}}
   $('ytP').replaceWith(Object.assign(document.createElement('div'),{id:'ytP'}));
   ypReady=false;
-  setTimeout(()=>{if(!ypReady&&$('yt').classList.contains('show'))$('ytMsg').textContent='Video lambat dimuat. Cek internet, atau pakai "Buka di YouTube ↗".'},12000);
+  setTimeout(()=>{if(!ypReady&&$('yt').classList.contains('show'))$('ytMsg').textContent=T('Video lambat dimuat. Cek internet, atau pakai "Buka di YouTube ↗".')},12000);
   yp=new YT.Player('ytP',{videoId:id,playerVars:{playsinline:1,rel:0,modestbranding:1},events:{
    onReady:()=>{ypReady=true;$('ytMsg').style.display='none'},
-   onError:()=>{$('ytMsg').style.display='flex';$('ytMsg').textContent='Video tidak bisa diputar di dalam app. Pakai "Buka di YouTube ↗", lalu isi waktu secara manual.'}}});
- }).catch(()=>{$('ytMsg').textContent='Video tidak bisa dimuat di sini (perlu internet, dan hanya jalan di versi app). Waktu bagian tetap bisa diisi manual.'});
+   onError:()=>{$('ytMsg').style.display='flex';$('ytMsg').textContent=T('Video tidak bisa diputar di dalam app. Pakai "Buka di YouTube ↗", lalu isi waktu secara manual.')}}});
+ }).catch(()=>{$('ytMsg').textContent=T('Video tidak bisa dimuat di sini (perlu internet, dan hanya jalan di versi app). Waktu bagian tetap bisa diisi manual.')});
  clearInterval(ytTick);
  ytTick=setInterval(()=>{if(!ypReady)return;const t=now();$('ytCur').textContent=fmt(t);
   if(seg&&t>=seg.b-0.15){if(seg.loop)yp.seekTo(seg.a,true);else{yp.pauseVideo();seg=null;markAct()}}},200);
@@ -513,11 +541,11 @@ function markAct(){document.querySelectorAll('.sc').forEach(e=>e.classList.toggl
 function renderSecs(){
  const s=S(),L2=s.ys.slice().sort((x,y)=>x.a-y.a);
  $('secs').innerHTML=(L2.length?L2.map(x=>'<div class="sc" data-id="'+esc(x.id)+'">'
-   +'<div class="r"><input class="nm" value="'+esc(x.nm)+'" aria-label="Nama bagian"><button class="pl" aria-label="Putar bagian ini">▶</button><button class="lp'+(seg&&seg.id==x.id&&seg.loop?' on':'')+'" aria-label="Ulang bagian ini">⟳</button><button class="rm del" aria-label="Hapus bagian">✕</button></div>'
-   +'<div class="r"><div class="tm"><span>Mulai</span><input class="ta" inputmode="decimal" value="'+fmt(x.a)+'" aria-label="Waktu mulai"><button class="sa">Set</button></div>'
-   +'<div class="tm"><span>Selesai</span><input class="tb" inputmode="decimal" value="'+fmt(x.b)+'" aria-label="Waktu selesai"><button class="sb">Set</button></div></div></div>').join('')
-  :'<p class="hint">Belum ada bagian. Putar videonya, lalu tap nama bagian di bawah saat bagian itu dimulai. Waktu mulai otomatis terisi dari posisi video.</p>')
-  +'<p class="sec">Tambah bagian (mulai dari posisi video sekarang)</p><div class="chips">'+STD.map(n=>'<button data-n="'+esc(n)+'">+ '+esc(n)+'</button>').join('')+'<button data-n="">+ Bagian lain…</button></div>';
+   +'<div class="r"><input class="nm" value="'+esc(x.nm)+'" aria-label="'+T('Nama bagian')+'"><button class="pl" aria-label="'+T('Putar bagian ini')+'">▶</button><button class="lp'+(seg&&seg.id==x.id&&seg.loop?' on':'')+'" aria-label="'+T('Ulang bagian ini')+'">⟳</button><button class="rm del" aria-label="'+T('Hapus bagian')+'">✕</button></div>'
+   +'<div class="r"><div class="tm"><span>'+T('Mulai')+'</span><input class="ta" inputmode="decimal" value="'+fmt(x.a)+'" aria-label="'+T('Waktu mulai')+'"><button class="sa">Set</button></div>'
+   +'<div class="tm"><span>'+T('Selesai')+'</span><input class="tb" inputmode="decimal" value="'+fmt(x.b)+'" aria-label="'+T('Waktu selesai')+'"><button class="sb">Set</button></div></div></div>').join('')
+  :'<p class="hint">'+T('Belum ada bagian. Putar videonya, lalu tap nama bagian di bawah saat bagian itu dimulai. Waktu mulai otomatis terisi dari posisi video.')+'</p>')
+  +'<p class="sec">'+T('Tambah bagian (mulai dari posisi video sekarang)')+'</p><div class="chips">'+STD.map(n=>'<button data-n="'+esc(T(n))+'">+ '+esc(T(n))+'</button>').join('')+'<button data-n="">'+T('+ Bagian lain…')+'</button></div>';
  markAct();
 }
 function secOf(el){const c=el.closest('.sc');return c&&S().ys.find(x=>x.id==c.dataset.id)}
@@ -527,25 +555,25 @@ $('secs').addEventListener('click',e=>{
   let n=b.dataset.n;if(!n){n=prompt2();return}
   addSec(n);return}
  const x=secOf(b);if(!x)return;
- if(b.classList.contains('sa')){x.a=now();if(x.b<x.a)x.b=x.a;save();renderSecs();toast('Mulai '+fmt(x.a))}
- else if(b.classList.contains('sb')){x.b=now();if(x.b<x.a)x.a=x.b;save();renderSecs();toast('Selesai '+fmt(x.b))}
+ if(b.classList.contains('sa')){x.a=now();if(x.b<x.a)x.b=x.a;save();renderSecs();toast(T('Mulai')+' '+fmt(x.a))}
+ else if(b.classList.contains('sb')){x.b=now();if(x.b<x.a)x.a=x.b;save();renderSecs();toast(T('Selesai')+' '+fmt(x.b))}
  else if(b.classList.contains('pl')||b.classList.contains('lp')){
-  if(!ypReady){toast('Video belum siap');return}
-  if(x.b<=x.a){toast('Isi waktu selesai dulu');return}
+  if(!ypReady){toast(T('Video belum siap'));return}
+  if(x.b<=x.a){toast(T('Isi waktu selesai dulu'));return}
   const loop=b.classList.contains('lp')?!(seg&&seg.id==x.id&&seg.loop):false;
   seg={id:x.id,a:x.a,b:x.b,loop};yp.seekTo(x.a,true);yp.playVideo();renderSecs()}
- else if(b.classList.contains('rm'))ask('Hapus bagian "'+x.nm+'"?',()=>{s.ys=s.ys.filter(y=>y!==x);if(seg&&seg.id==x.id)seg=null;save();renderSecs()});
+ else if(b.classList.contains('rm'))ask(T('Hapus bagian "{0}"?',x.nm),()=>{s.ys=s.ys.filter(y=>y!==x);if(seg&&seg.id==x.id)seg=null;save();renderSecs()});
 });
 $('secs').addEventListener('change',e=>{
  const x=secOf(e.target);if(!x)return;
  if(e.target.classList.contains('nm')){x.nm=e.target.value.trim()||x.nm;save();return}
- const v=prs(e.target.value);if(v==null){toast('Format waktu: 1:25');renderSecs();return}
+ const v=prs(e.target.value);if(v==null){toast(T('Format waktu: 1:25'));renderSecs();return}
  if(e.target.classList.contains('ta'))x.a=v;else x.b=v;
  if(x.b<x.a)x.b=x.a;save();renderSecs();
 });
-function addSec(n){const s=S(),t=Math.floor(now());const x={id:uid(),nm:n,a:t,b:t};s.ys.push(x);save();renderSecs();toast(n+' ditambah di '+fmt(t)+'. Tap "Set" Selesai saat bagian ini berakhir.')}
+function addSec(n){const s=S(),t=Math.floor(now());const x={id:uid(),nm:n,a:t,b:t};s.ys.push(x);save();renderSecs();toast(T('{0} ditambah di {1}. Tap "Set" Selesai saat bagian ini berakhir.',n,fmt(t)))}
 function prompt2(){
- $('dlgT').innerHTML='Nama bagian<br><input id="dlgIn" style="width:100%;margin-top:8px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:16px;color:var(--ink)" placeholder="mis. Solo Gitar">';
+ $('dlgT').innerHTML=T('Nama bagian')+'<br><input id="dlgIn" style="width:100%;margin-top:8px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:16px;color:var(--ink)" placeholder="'+T('mis. Solo Gitar')+'">';
  $('dlg').classList.add('show');setTimeout(()=>$('dlgIn').focus(),50);
  $('dlgY').onclick=()=>{const v=$('dlgIn').value.trim();$('dlg').classList.remove('show');if(v)addSec(v)};
  $('dlgN').onclick=()=>$('dlg').classList.remove('show');
@@ -559,34 +587,35 @@ $('ytStop').onclick=()=>{if(ypReady)yp.pauseVideo();seg=null;renderSecs()};
 let bip=null;
 const isApp=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
 const UA=navigator.userAgent,isIOS=/iphone|ipad|ipod/i.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1),inWebview=/FBAN|FBAV|Instagram|Line\/|; wv\)|WhatsApp/i.test(UA);
-function stat(){const n=D.lists.reduce((a,l)=>a+l.songs.length,0),kb=Math.max(1,Math.round((store.get('mdset2','')||'').length/1024));return D.lists.length+' setlist, '+n+' lagu (±'+kb+' KB)'}
+function stat(){const n=D.lists.reduce((a,l)=>a+l.songs.length,0),kb=Math.max(1,Math.round((store.get('mdset2','')||'').length/1024));return T('{0} setlist, {1} lagu (±{2} KB)',D.lists.length,n,kb)}
+const STEPS_IOS=['Buka link ini di <b>Safari</b>.','Tap tombol <b>Bagikan</b> (kotak dengan panah ke atas) di bawah layar.','Pilih <b>Tambahkan ke Layar Utama</b>, lalu <b>Tambah</b>.','Buka SongNote dari ikon di layar utama.'];
+const STEPS_AND=['Buka link ini di <b>Chrome</b>.','Tap <b>⋮</b> (titik tiga) di kanan atas.','Pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>, lalu <b>Instal</b>.','Buka SongNote dari ikon di layar utama / laci aplikasi.'];
+const STORE_PTS=['Setlist disimpan <b>di HP ini saja</b>, di penyimpanan lokal aplikasi (<code>localStorage</code> milik browser untuk SongNote).',
+ '<b>Tidak ada server, akun, atau database online.</b> Link web hanya untuk mengunduh aplikasinya. Lagu dan setlist tidak pernah dikirim ke internet.',
+ 'Pemusik lain yang membuka link yang sama punya setlist <b>sendiri-sendiri</b>. Mereka tidak bisa melihat, mengubah, atau menimpa setlist Anda.',
+ 'Setlist hanya berpindah kalau Anda sendiri <b>Bagikan / Export</b>. Saat penerima <b>Import</b>, setlist itu ditambahkan sebagai setlist baru, setlist yang sudah ada tidak berubah.',
+ 'Saat aplikasi di-update, setlist tetap aman.'];
 function showInst(){
  const app=isApp();
- $('instBody').innerHTML='<div class="hd"><img src="icon-192.png" alt=""><h1 id="instT">'+(app?'SongNote':'Install Aplikasi SongNote')+'<small>Setlist, catatan MD dan chord untuk pemusik</small></h1></div>'
-  +(app?'<p class="msg ok">✓ SongNote sudah terinstall dan berjalan sebagai aplikasi di HP ini.</p>'
-   :'<p>Pasang SongNote di HP seperti aplikasi biasa: muncul ikon di layar utama, terbuka layar penuh, dan <b>bisa dipakai tanpa internet</b>. Ukurannya kecil dan tidak perlu Play Store.</p>'
-    +(bip?'<button id="instGo" class="pri big">Install sekarang</button>':'')
-    +'<h3>'+(bip?'Atau install manual':'Cara install')+'</h3>'
-    +(inWebview?'<p class="msg">Link ini sepertinya dibuka dari dalam WhatsApp/aplikasi lain. Tap <b>⋮</b> lalu pilih <b>Buka di Chrome</b> (atau Safari di iPhone) dulu, baru install.</p>':'')
-    +(isIOS?'<ol><li>Buka link ini di <b>Safari</b>.</li><li>Tap tombol <b>Bagikan</b> (kotak dengan panah ke atas) di bawah layar.</li><li>Pilih <b>Tambahkan ke Layar Utama</b>, lalu <b>Tambah</b>.</li><li>Buka SongNote dari ikon di layar utama.</li></ol>'
-     :'<ol><li>Buka link ini di <b>Chrome</b>.</li><li>Tap <b>⋮</b> (titik tiga) di kanan atas.</li><li>Pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>, lalu <b>Instal</b>.</li><li>Buka SongNote dari ikon di layar utama / laci aplikasi.</li></ol>'))
-  +'<h3>Di mana setlist saya disimpan?</h3>'
-  +'<div class="msg"><ul>'
-  +'<li>Setlist disimpan <b>di HP ini saja</b>, di penyimpanan lokal aplikasi (<code>localStorage</code> milik browser untuk SongNote).</li>'
-  +'<li><b>Tidak ada server, akun, atau database online.</b> Link web hanya untuk mengunduh aplikasinya. Lagu dan setlist tidak pernah dikirim ke internet.</li>'
-  +'<li>Pemusik lain yang membuka link yang sama punya setlist <b>sendiri-sendiri</b>. Mereka tidak bisa melihat, mengubah, atau menimpa setlist Anda.</li>'
-  +'<li>Setlist hanya berpindah kalau Anda sendiri <b>Bagikan / Export</b>. Saat penerima <b>Import</b>, setlist itu ditambahkan sebagai setlist baru, setlist yang sudah ada tidak berubah.</li>'
-  +'<li>Saat aplikasi di-update, setlist tetap aman.</li>'
-  +'</ul></div>'
-  +'<div class="msg"><b>Perlu diingat:</b> setlist bisa hilang kalau aplikasi di-uninstall, data situs/browser dihapus, atau ganti HP. Simpan cadangan lewat <b>Menu ☰ → Backup semua setlist</b>.</div>'
-  +'<p class="hint">Di HP ini sekarang tersimpan: '+stat()+'.</p>'
-  +'<button id="instX" class="big'+(app?' pri':'')+'">'+(app?'Tutup':'Lanjut pakai di browser')+'</button>';
+ $('instBody').innerHTML='<div class="lng">'+langBtns()+'</div>'
+  +'<div class="hd"><img src="icon-192.png" alt=""><h1 id="instT">'+(app?'SongNote':T('Install Aplikasi SongNote'))+'<small>'+T('Setlist, catatan MD dan chord untuk pemusik')+'</small></h1></div>'
+  +(app?'<p class="msg ok">'+T('✓ SongNote sudah terinstall dan berjalan sebagai aplikasi di HP ini.')+'</p>'
+   :'<p>'+T('Pasang SongNote di HP seperti aplikasi biasa: muncul ikon di layar utama, terbuka layar penuh, dan <b>bisa dipakai tanpa internet</b>. Ukurannya kecil dan tidak perlu Play Store.')+'</p>'
+    +(bip?'<button id="instGo" class="pri big">'+T('Install sekarang')+'</button>':'')
+    +'<h3>'+T(bip?'Atau install manual':'Cara install')+'</h3>'
+    +(inWebview?'<p class="msg">'+T('Link ini sepertinya dibuka dari dalam WhatsApp/aplikasi lain. Tap <b>⋮</b> lalu pilih <b>Buka di Chrome</b> (atau Safari di iPhone) dulu, baru install.')+'</p>':'')
+    +'<ol>'+(isIOS?STEPS_IOS:STEPS_AND).map(x=>'<li>'+T(x)+'</li>').join('')+'</ol>')
+  +'<h3>'+T('Di mana setlist saya disimpan?')+'</h3>'
+  +'<div class="msg"><ul>'+STORE_PTS.map(x=>'<li>'+T(x)+'</li>').join('')+'</ul></div>'
+  +'<div class="msg">'+T('<b>Perlu diingat:</b> setlist bisa hilang kalau aplikasi di-uninstall, data situs/browser dihapus, atau ganti HP. Simpan cadangan lewat <b>Menu ☰ → Backup semua setlist</b>.')+'</div>'
+  +'<p class="hint">'+T('Di HP ini sekarang tersimpan: {0}.',stat())+'</p>'
+  +'<button id="instX" class="big'+(app?' pri':'')+'">'+T(app?'Tutup':'Lanjut pakai di browser')+'</button>';
  $('inst').classList.add('show');$('inst').scrollTop=0;
  $('instX').onclick=()=>$('inst').classList.remove('show');
- if($('instGo'))$('instGo').onclick=async()=>{const e=bip;if(!e)return;bip=null;e.prompt();try{const r=await e.userChoice;if(r.outcome!='accepted')toast('Install dibatalkan')}catch(x){}showInst()};
+ if($('instGo'))$('instGo').onclick=async()=>{const e=bip;if(!e)return;bip=null;e.prompt();try{const r=await e.userChoice;if(r.outcome!='accepted')toast(T('Install dibatalkan'))}catch(x){}showInst()};
 }
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;if($('inst').classList.contains('show'))showInst()});
-addEventListener('appinstalled',()=>{bip=null;$('inst').classList.remove('show');toast('SongNote terinstall. Buka dari layar utama HP.')});
+addEventListener('appinstalled',()=>{bip=null;$('inst').classList.remove('show');toast(T('SongNote terinstall. Buka dari layar utama HP.'))});
 /* minta browser tidak menghapus data otomatis */
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 
@@ -599,14 +628,14 @@ $('addFirst').onclick=()=>songForm(-1);
 $('bNotes').onclick=()=>{const off=$('app').classList.toggle('nonotes');$('bNotes').classList.toggle('on',!off);if(!off)fit()};
 const tr=d=>{const s=S();if(!s)return;s.tr=((s.tr||0)+d+18)%12-6;save();showKey(s);renderNotes();renderChord()};
 const setInst=v=>{inst=v;store.set('mdset:inst',v);$('bInst').textContent=v=='bass'?'123':'Chord';$('bInst').classList.toggle('bass',v=='bass');renderChord()};
-$('bInst').onclick=()=>{setInst(inst=='bass'?'chord':'bass');toast(inst=='bass'?'Mode bass: angka not bass di nada '+(S()?S().k:''):'Mode chord: gitar / keyboard')};
+$('bInst').onclick=()=>{setInst(inst=='bass'?'chord':'bass');toast(inst=='bass'?T('Mode bass: angka not bass di nada {0}',S()?S().k:''):T('Mode chord: gitar / keyboard'))};
 $('bMore').onclick=()=>{const o=$('bar').classList.toggle('open');$('bMore').setAttribute('aria-expanded',o)};
 $('tUp').onclick=()=>tr(1);$('tDn').onclick=()=>tr(-1);
 $('fUp').onclick=()=>setFs(fs+2);$('fDn').onclick=()=>setFs(fs-2);
 $('sPlay').onclick=()=>{playing?stop():play();wake()};
 const setSpd=v=>{spd=Math.min(10,Math.max(1,v));$('sVal').textContent=spd;store.set('mdset:spd',spd)};
 $('sUp').onclick=()=>setSpd(spd+1);$('sDn').onclick=()=>setSpd(spd-1);
-$('pSave').onclick=()=>{const s=S(),v=$('pIn').value.replace(/\s+$/,'');if(s&&v){const t=K(s);setChart(s,v,t);save();if(s.tr)toast('Chord asli '+s.k+' otomatis dipindah ke '+t)}render()};
+$('pSave').onclick=()=>{const s=S(),v=$('pIn').value.replace(/\s+$/,'');if(s&&v){const t=K(s);setChart(s,v,t);save();if(s.tr)toast(T('Chord asli {0} otomatis dipindah ke {1}',s.k,t))}render()};
 $('pCancel').onclick=()=>{if(S()&&S().c)renderChord()};
 $('cEdit').onclick=()=>{$('pIn').value=S().c;$('chord').innerHTML='';$('paste').classList.add('show');$('cEdit').style.display='none';stop()};
 $('sheet').addEventListener('touchstart',()=>playing&&stop(),{passive:true});
@@ -620,6 +649,7 @@ const ro2=new ResizeObserver(()=>fitChord());ro2.observe($('sheet'));
 document.fonts&&document.fonts.ready.then(()=>{fit();fitChord()});
 /* data lama: baca nada asli chord yang sudah ditempel, tampilkan di nada lagu */
 for(const l of D.lists)for(const s of l.songs){if(s.c&&!s.kd){const t=K(s);setChart(s,s.c,t)}}
+i18nStatic();
 $('sVal').textContent=spd;setFs(fs);save();render();setInst(inst);
 if(!isApp())showInst();
 /* PWA: aktif bila di-hosting sendiri (Vercel/GitHub Pages) */
