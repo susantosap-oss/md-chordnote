@@ -1,6 +1,6 @@
 // SongNote - service worker: app tetap jalan tanpa internet.
 // Naikkan VERSI setiap kali file app diubah, supaya HP mengambil versi baru.
-const VERSI = 'mdcn-v2.9.0';
+const VERSI = 'mdcn-v2.10.0';
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
